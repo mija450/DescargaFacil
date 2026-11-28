@@ -10,11 +10,11 @@
 
 <br>
 
-<a href="https://github.com/mija450/DescargaFacil/releases/latest">
-  <img src="https://img.shields.io/badge/DESCARGAR-descargafacil.exe-10B981?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar para Windows">
-</a>
 <a href="https://mija450.github.io/DescargaFacil/">
-  <img src="https://img.shields.io/badge/VER-PÁGINA_WEB-7C3AED?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Página web">
+  <img src="https://img.shields.io/badge/PROBAR_DEMO-EN_EL_NAVEGADOR-7C3AED?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Probar demo en el navegador">
+</a>
+<a href="https://github.com/mija450/DescargaFacil/releases/download/v1.0.0/descargafacil.exe">
+  <img src="https://img.shields.io/badge/DESCARGA_DIRECTA-descargafacil.exe-10B981?style=for-the-badge&logo=windows&logoColor=white" alt="Descarga directa del .exe">
 </a>
 
 <br><br>
@@ -28,6 +28,7 @@
 
 <br><br>
 
+[Demo y descarga](#-demo-y-descarga) ·
 [Características](#-características) ·
 [Plataformas](#-plataformas-compatibles) ·
 [Descarga](#-descarga-y-uso) ·
@@ -36,6 +37,43 @@
 [Uso responsable](#️-uso-responsable)
 
 </div>
+
+<img src="https://raw.githubusercontent.com/mija450/DescargaFacil/main/assets/divider.svg" width="100%" height="6" alt="">
+
+## 🚀 Demo y descarga
+
+<table>
+  <tr>
+    <th width="33%">🖥️ Probar la demo</th>
+    <th width="33%">⬇️ Descarga directa</th>
+    <th width="33%">📦 Todas las versiones</th>
+  </tr>
+  <tr>
+    <td align="center">
+      Prueba la interfaz desde el navegador, sin descargar nada.<br><br>
+      <a href="https://mija450.github.io/DescargaFacil/"><b>Abrir la demo en vivo →</b></a>
+    </td>
+    <td align="center">
+      Descarga el ejecutable portable para Windows en un clic.<br><br>
+      <a href="https://github.com/mija450/DescargaFacil/releases/download/v1.0.0/descargafacil.exe"><b>Descargar descargafacil.exe →</b></a>
+    </td>
+    <td align="center">
+      Notas de cada versión y descargas anteriores.<br><br>
+      <a href="https://github.com/mija450/DescargaFacil/releases"><b>Ver Releases →</b></a>
+    </td>
+  </tr>
+</table>
+
+**Enlaces directos**
+
+| Recurso | Enlace |
+|---|---|
+| Demo en vivo | https://mija450.github.io/DescargaFacil/ |
+| Descarga directa (v1.0.0) | https://github.com/mija450/DescargaFacil/releases/download/v1.0.0/descargafacil.exe |
+| Última versión | https://github.com/mija450/DescargaFacil/releases/latest |
+
+> [!NOTE]
+> La demo web muestra la interfaz y su funcionamiento. Las descargas reales se hacen con la aplicación de escritorio (`descargafacil.exe`).
 
 <img src="https://raw.githubusercontent.com/mija450/DescargaFacil/main/assets/divider.svg" width="100%" height="6" alt="">
 
@@ -86,7 +124,7 @@
 
 ### Pasos
 
-1. Descarga **`descargafacil.exe`** desde [Releases](https://github.com/mija450/DescargaFacil/releases/latest).
+1. Descarga **`descargafacil.exe`** con el [enlace directo](https://github.com/mija450/DescargaFacil/releases/download/v1.0.0/descargafacil.exe) o desde [Releases](https://github.com/mija450/DescargaFacil/releases/latest). Si solo quieres ver cómo funciona, abre la [demo en vivo](https://mija450.github.io/DescargaFacil/).
 2. Haz doble clic en el archivo.
 3. Pega el enlace del video o del audio.
 4. Elige **MP3** o **MP4** y la carpeta de destino.
