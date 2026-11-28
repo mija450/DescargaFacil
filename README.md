@@ -1,62 +1,169 @@
-# DescargaFácil
-
 <div align="center">
 
-  <img src="assets/logo.png" alt="Logo DescargaFácil" width="110" />
+<img src="https://raw.githubusercontent.com/mija450/DescargaFacil/main/assets/logo.png" alt="Logo de DescargaFácil" width="120">
 
-  <h2>DescargaFácil — Descargador Portable de Audio y Video</h2>
+# DescargaFácil
 
-  <p><strong>Aplicación de escritorio portable para Windows (sin instalación y sin publicidad) para descargar música MP3 y video MP4 de múltiples plataformas con interfaz minimalista sin bordes.</strong></p>
+### Descargador portable de audio y video para Windows
 
-  <p>
-    <a href="https://mija450.github.io/DescargaFacil/">
-      <img src="https://img.shields.io/badge/Probar_Demo_en_Vivo-Sin_Descargar-7C3AED?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Probar Demo Web" />
-    </a>
-    <a href="https://github.com/mija450/DescargaFacil/releases/download/v1.0.0/descargafacil.exe">
-      <img src="https://img.shields.io/badge/Descargar_Portable-.EXE_(Windows)-10B981?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar EXE" />
-    </a>
-  </p>
+**Pega un enlace, elige MP3 o MP4 y listo. Sin instalación, sin publicidad y sin crear cuentas.**
 
-  <p>
-    <img src="https://img.shields.io/badge/version-v1.0.0-0284C7?style=flat" alt="Version" />
-    <img src="https://img.shields.io/badge/sistema-Windows_10_%2F_11-2563EB?style=flat" alt="Sistema" />
-    <img src="https://img.shields.io/badge/formato-Portable_EXE-EA580C?style=flat" alt="Portable" />
-    <img src="https://img.shields.io/badge/status-active-16A34A?style=flat" alt="Status" />
-  </p>
+<br>
 
-  <p>
-    <a href="https://mija450.github.io/DescargaFacil/">Demo Interactiva</a> •
-    <a href="#características-principales">Características</a> •
-    <a href="#plataformas-compatibles">Plataformas</a> •
-    <a href="#uso-portable">Uso Portable</a>
-  </p>
+<a href="https://github.com/mija450/DescargaFacil/releases/latest">
+  <img src="https://img.shields.io/badge/DESCARGAR-descargafacil.exe-10B981?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar para Windows">
+</a>
+<a href="https://mija450.github.io/DescargaFacil/">
+  <img src="https://img.shields.io/badge/VER-PÁGINA_WEB-7C3AED?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Página web">
+</a>
+
+<br><br>
+
+<img src="https://img.shields.io/badge/versión-1.0.0-0284C7?style=flat-square" alt="Versión">
+<img src="https://img.shields.io/badge/Windows-10_%7C_11-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Windows 10 y 11">
+<img src="https://img.shields.io/badge/formato-portable_.exe-EA580C?style=flat-square" alt="Portable">
+<img src="https://img.shields.io/badge/Python-3.14-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+<img src="https://img.shields.io/badge/motor-yt--dlp-FF0000?style=flat-square" alt="yt-dlp">
+<img src="https://img.shields.io/badge/estado-activo-16A34A?style=flat-square" alt="Estado">
+
+<br><br>
+
+[Características](#-características) ·
+[Plataformas](#-plataformas-compatibles) ·
+[Descarga](#-descarga-y-uso) ·
+[Preguntas frecuentes](#-preguntas-frecuentes) ·
+[Compilar](#️-compilar-desde-el-código) ·
+[Uso responsable](#️-uso-responsable)
 
 </div>
 
-<img src="assets/divider.svg" width="100%" height="6" alt="" />
+<img src="https://raw.githubusercontent.com/mija450/DescargaFacil/main/assets/divider.svg" width="100%" height="6" alt="">
 
-## Características Principales
+## ✨ Características
 
-* **100 % Portable:** Ejecutable único (`descargafacil.exe`), no requiere instalador ni configuraciones previas.
-* **Audio y Video Directo:** Extracción de audio en **MP3 (320 kbps)** y video en **MP4 (hasta 1080p)** sin anuncios ni redirecciones.
-* **Interfaz Minimalista sin Bordes:** Selector de temas (**Oscuro**, **Gris** y **Claro**), vista previa de miniatura, barra de progreso en tiempo real (`1% – 100%`) e historial integrado.
+| | Función | Descripción |
+|:---:|---|---|
+| 📦 | **100 % portable** | Un solo archivo `descargafacil.exe`: no se instala ni modifica el registro de Windows. Funciona incluso desde una USB. |
+| 🎵 | **Audio MP3** | Extrae el audio en MP3 de hasta 320 kbps. |
+| 🎬 | **Video MP4** | Descarga video en MP4 de hasta 1080p, según la calidad disponible en el origen. |
+| 🖼️ | **Vista previa** | Muestra la miniatura y el título antes de descargar. |
+| 📊 | **Progreso en tiempo real** | Barra de progreso del 1 % al 100 %. |
+| 🕘 | **Historial** | Registro de las descargas realizadas. |
+| 🎨 | **Tres temas** | Oscuro, Gris y Claro, en una interfaz minimalista sin bordes. |
+| 🚫 | **Sin publicidad** | Sin anuncios, ventanas emergentes ni redirecciones. |
 
-<img src="assets/divider.svg" width="100%" height="6" alt="" />
+<!-- Recomendado: agrega una captura de la aplicación en assets/captura.png y quita este comentario
+<p align="center">
+  <img src="https://raw.githubusercontent.com/mija450/DescargaFacil/main/assets/captura.png" alt="Interfaz de DescargaFácil" width="720">
+</p>
+-->
 
-## Plataformas Compatibles
+<img src="https://raw.githubusercontent.com/mija450/DescargaFacil/main/assets/divider.svg" width="100%" height="6" alt="">
 
-| Plataforma | Audio MP3 | Video MP4 | Vista Previa |
-| :--- | :---: | :---: | :---: |
-| **YouTube** | Sí | Sí | Miniatura y título |
-| **TikTok** | Sí | Sí | Sin marca de agua |
-| **Instagram / Facebook** | Sí | Sí | Reels y publicaciones |
-| **Spotify / SoundCloud** | Sí | — | Metadatos de pista |
-| **X (Twitter) / Pinterest** | Sí | Sí | Clip directo |
+## 🌐 Plataformas compatibles
 
----
+| Plataforma | Audio MP3 | Video MP4 | Vista previa |
+|---|:---:|:---:|---|
+| **YouTube** | ✅ | ✅ | Miniatura y título |
+| **TikTok** | ✅ | ✅ | Miniatura y título |
+| **Instagram** | ✅ | ✅ | Reels y publicaciones públicas |
+| **Facebook** | ✅ | ✅ | Videos públicos |
+| **X (Twitter)** | ✅ | ✅ | Clips públicos |
+| **SoundCloud** | ✅ | — | Metadatos de la pista |
 
-## Uso Portable
+> [!NOTE]
+> La compatibilidad depende de [yt-dlp](https://github.com/yt-dlp/yt-dlp). Si una plataforma cambia su sitio, una descarga puede fallar hasta que se actualice el motor. El contenido privado o protegido no se puede descargar.
 
-1. Prueba la interfaz directamente desde el navegador en la **[Demo Interactiva en Vivo](https://mija450.github.io/DescargaFacil/)** o descarga **`descargafacil.exe`** desde **[Releases](https://github.com/mija450/DescargaFacil/releases/latest)**.
-2. Haz doble clic sobre `descargafacil.exe` (si Windows SmartScreen muestra aviso por editor nuevo, pulsa **Más información → Ejecutar de todas formas**).
-3. Pega el enlace, elige **MP3** o **MP4** y selecciona tu carpeta de destino.
+<img src="https://raw.githubusercontent.com/mija450/DescargaFacil/main/assets/divider.svg" width="100%" height="6" alt="">
+
+## 📥 Descarga y uso
+
+### Requisitos
+
+- Windows 10 u 11 de 64 bits
+- Conexión a internet
+- No necesitas instalar Python ni FFmpeg: ya vienen incluidos en el ejecutable.
+
+### Pasos
+
+1. Descarga **`descargafacil.exe`** desde [Releases](https://github.com/mija450/DescargaFacil/releases/latest).
+2. Haz doble clic en el archivo.
+3. Pega el enlace del video o del audio.
+4. Elige **MP3** o **MP4** y la carpeta de destino.
+5. Pulsa descargar y espera a que la barra llegue al 100 %.
+
+> [!TIP]
+> Si Windows SmartScreen muestra **«Windows protegió su PC»**, pulsa **Más información → Ejecutar de todas formas**. El aviso aparece porque el ejecutable todavía no tiene una firma digital de editor, no porque contenga algo dañino.
+
+<img src="https://raw.githubusercontent.com/mija450/DescargaFacil/main/assets/divider.svg" width="100%" height="6" alt="">
+
+## ❓ Preguntas frecuentes
+
+<details>
+<summary><b>¿Por qué mi antivirus marca el archivo?</b></summary>
+<br>
+Los programas creados con PyInstaller a veces generan falsos positivos porque empaquetan Python dentro del <code>.exe</code>. Puedes revisar el código fuente de este repositorio o analizar el archivo en <a href="https://www.virustotal.com">VirusTotal</a>.
+</details>
+
+<details>
+<summary><b>¿Dónde se guardan mis descargas?</b></summary>
+<br>
+En la carpeta que elijas antes de descargar.
+</details>
+
+<details>
+<summary><b>Un enlace no funciona, ¿qué hago?</b></summary>
+<br>
+Verifica que el contenido sea público y que el enlace esté completo. Si el problema sigue, la plataforma pudo haber cambiado y hace falta actualizar a la versión más reciente de DescargaFácil.
+</details>
+
+<details>
+<summary><b>¿Por qué la calidad es menor a 1080p?</b></summary>
+<br>
+DescargaFácil descarga la mejor calidad que ofrece el origen. Si el video original no está en 1080p, no se puede obtener esa resolución.
+</details>
+
+<img src="https://raw.githubusercontent.com/mija450/DescargaFacil/main/assets/divider.svg" width="100%" height="6" alt="">
+
+## 🛠️ Compilar desde el código
+
+### Tecnologías
+
+| Componente | Uso |
+|---|---|
+| **Python 3.14** | Lenguaje principal |
+| **Tkinter** | Interfaz gráfica |
+| **Pillow** | Miniaturas e imágenes |
+| **yt-dlp** | Motor de extracción y descarga |
+| **FFmpeg** (imageio-ffmpeg) | Conversión a MP3 y unión de audio y video en MP4 |
+| **PyInstaller 6** | Empaquetado en un único `.exe` |
+
+### Pasos
+
+```powershell
+git clone https://github.com/mija450/DescargaFacil.git
+cd DescargaFacil
+pip install yt-dlp pillow imageio-ffmpeg requests pyinstaller
+python descargafacil.py          # ejecutar en modo desarrollo
+pyinstaller descargafacil.spec   # generar el ejecutable en dist\
+```
+
+El ejecutable queda en `dist\descargafacil.exe`.
+
+<img src="https://raw.githubusercontent.com/mija450/DescargaFacil/main/assets/divider.svg" width="100%" height="6" alt="">
+
+## ⚖️ Uso responsable
+
+DescargaFácil es una herramienta para uso **personal y educativo**. Descarga solo contenido propio, de dominio público, con licencia libre (por ejemplo, Creative Commons) o para el que tengas autorización. Respeta los derechos de autor y los términos de servicio de cada plataforma. El autor no se hace responsable del uso indebido de la aplicación.
+
+<img src="https://raw.githubusercontent.com/mija450/DescargaFacil/main/assets/divider.svg" width="100%" height="6" alt="">
+
+## 📄 Licencia
+
+Consulta el archivo [`LICENSE`](LICENSE) para conocer los términos de uso y distribución.
+
+<br>
+
+<div align="center">
+  <sub>Hecho con 💜 por <a href="https://github.com/mija450"><b>mija450</b></a> · Si te resultó útil, deja una ⭐ en el repositorio</sub>
+</div>
