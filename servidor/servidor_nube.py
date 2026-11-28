@@ -1,0 +1,363 @@
+"""
+DescargaFácil - Servidor en la nube
+===================================
+Permite descargar música (MP3) y video (MP4) desde la página web en
+cualquier dispositivo (celular o PC) sin instalar nada.
+
+- Solo usa la librería estándar de Python + yt-dlp (+ FFmpeg en el sistema).
+- Los archivos se borran solos a los 20 minutos.
+- Límite de descargas por persona, duración máxima y tamaño máximo.
+"""
+import os
+import re
+import json
+import time
+import uuid
+import shutil
+import threading
+import unicodedata
+from urllib.parse import urlparse, parse_qs, quote
+from urllib.request import Request, urlopen
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import yt_dlp
+
+# ================= CONFIGURACIÓN =================
+PUERTO = int(os.environ.get("PORT", "8080"))
+CARPETA_TRABAJOS = os.environ.get("CARPETA_TRABAJOS", "/tmp/descargafacil")
+ORIGENES_PERMITIDOS = [o.strip() for o in os.environ.get(
+    "ORIGENES",
+    "https://mija450.github.io,http://localhost,http://127.0.0.1,null"
+).split(",") if o.strip()]
+
+MINUTOS_PARA_BORRAR = 20          # los archivos se eliminan después de esto
+DURACION_MAXIMA_SEG = 30 * 60     # no se descargan videos de más de 30 minutos
+TAMANO_MAXIMO_BYTES = 400 * 1024 * 1024
+DESCARGAS_POR_HORA_POR_IP = 15
+DESCARGAS_SIMULTANEAS = 2
+CALIDAD_VIDEO_MAX_SERVIDOR = 1080  # para no saturar el servidor gratis
+
+USER_AGENT = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+              "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
+
+DOMINIOS_PERMITIDOS = {
+    "YouTube": ["youtube.com", "youtu.be"],
+    "Facebook": ["facebook.com", "fb.watch", "fb.com"],
+    "Instagram": ["instagram.com", "instagr.am"],
+    "TikTok": ["tiktok.com"],
+    "X (Twitter)": ["twitter.com", "x.com", "t.co"],
+    "Snapchat": ["snapchat.com"],
+    "Spotify": ["spotify.com", "spotify.link"],
+    "Pinterest": ["pinterest.com", "pin.it", "pinterest.es", "pinterest.cl", "pinterest.com.mx"],
+    "SoundCloud": ["soundcloud.com"],
+}
+
+trabajos = {}
+trabajos_lock = threading.Lock()
+semaforo = threading.Semaphore(DESCARGAS_SIMULTANEAS)
+uso_por_ip = {}
+
+
+# ================= UTILIDADES =================
+def plataforma_de(url):
+    try:
+        host = urlparse(url).hostname or ""
+    except Exception:
+        return None
+    host = host.lower()
+    for nombre, dominios in DOMINIOS_PERMITIDOS.items():
+        if any(host == d or host.endswith("." + d) for d in dominios):
+            return nombre
+    return None
+
+
+def normalizar_url(url):
+    url = url.strip()
+    if "youtube.com/watch" in url:
+        qs = parse_qs(urlparse(url).query)
+        if "v" in qs:
+            return f"https://www.youtube.com/watch?v={qs['v'][0]}"
+    return url
+
+
+def nombre_seguro(texto, ext):
+    texto = unicodedata.normalize("NFKC", str(texto or "descarga"))
+    texto = re.sub(r'[\\/*?:"<>|\r\n\t]+', " ", texto)
+    texto = re.sub(r"\s+", " ", texto).strip()[:80] or "descarga"
+    return f"{texto}.{ext}"
+
+
+def origen_permitido(origen):
+    if not origen:
+        return False
+    return any(origen == o or origen.startswith(o + ":") for o in ORIGENES_PERMITIDOS)
+
+
+def limite_ip_ok(ip):
+    ahora = time.time()
+    lista = [t for t in uso_por_ip.get(ip, []) if ahora - t < 3600]
+    if len(lista) >= DESCARGAS_POR_HORA_POR_IP:
+        uso_por_ip[ip] = lista
+        return False
+    lista.append(ahora)
+    uso_por_ip[ip] = lista
+    return True
+
+
+def titulo_spotify(url):
+    """Spotify no deja bajar su audio: se busca la misma canción en YouTube."""
+    try:
+        req = Request(f"https://open.spotify.com/oembed?url={quote(url, safe='')}",
+                      headers={"User-Agent": USER_AGENT})
+        with urlopen(req, timeout=8) as r:
+            return json.loads(r.read().decode("utf-8")).get("title")
+    except Exception:
+        return None
+
+
+def opciones_ydl(formato, carpeta, cal_v, cal_a, hook, respaldo=False):
+    opts = {
+        "noplaylist": True,
+        "quiet": True,
+        "no_warnings": True,
+        "outtmpl": os.path.join(carpeta, "%(title).80s.%(ext)s"),
+        "windowsfilenames": True,
+        "restrictfilenames": False,
+        "retries": 5,
+        "fragment_retries": 5,
+        "max_filesize": TAMANO_MAXIMO_BYTES,
+        "progress_hooks": [hook],
+        "http_headers": {"User-Agent": USER_AGENT},
+        "match_filter": yt_dlp.utils.match_filter_func(f"!is_live & duration <=? {DURACION_MAXIMA_SEG}"),
+    }
+    if formato == "mp4":
+        alto = min(int(cal_v), CALIDAD_VIDEO_MAX_SERVIDOR) if cal_v != "MAX" else CALIDAD_VIDEO_MAX_SERVIDOR
+        lim = f"[height<={alto}]"
+        opts["format_sort"] = ["vcodec:h264", "res", "ext:mp4:m4a"]
+        if respaldo:
+            opts["format"] = f"best{lim}[ext=mp4]/best{lim}/best"
+        else:
+            opts["format"] = f"bestvideo{lim}[ext=mp4]+bestaudio[ext=m4a]/bestvideo{lim}+bestaudio/best{lim}/best"
+            opts["merge_output_format"] = "mp4"
+    else:
+        opts["format"] = "bestaudio/best"
+        opts["postprocessors"] = [{
+            "key": "FFmpegExtractAudio",
+            "preferredcodec": "mp3",
+            "preferredquality": cal_a,
+        }]
+    return opts
+
+
+def buscar_archivo_final(carpeta, formato):
+    candidatos = [os.path.join(carpeta, f) for f in os.listdir(carpeta)
+                  if not f.endswith((".part", ".ytdl", ".temp"))]
+    preferidos = [c for c in candidatos if c.lower().endswith("." + formato)]
+    lista = preferidos or candidatos
+    return max(lista, key=os.path.getsize) if lista else None
+
+
+# ================= TRABAJO DE DESCARGA =================
+def ejecutar_descarga(tid, url, formato, cal_v, cal_a):
+    t = trabajos[tid]
+    carpeta = os.path.join(CARPETA_TRABAJOS, tid)
+    os.makedirs(carpeta, exist_ok=True)
+
+    def hook(d):
+        if d.get("status") == "downloading":
+            total = d.get("total_bytes") or d.get("total_bytes_estimate") or 0
+            hecho = d.get("downloaded_bytes", 0)
+            vel = d.get("speed") or 0
+            if total:
+                t["porcentaje"] = max(1, min(95, int(hecho / total * 95)))
+                t["texto"] = f"Descargando en el servidor ({vel / 1048576:.1f} MB/s - {total / 1048576:.1f} MB)..."
+        elif d.get("status") == "finished":
+            t["porcentaje"] = 96
+            t["texto"] = "Convirtiendo con FFmpeg..."
+
+    with semaforo:
+        t["estado"] = "descargando"
+        t["texto"] = "Preparando descarga..."
+        try:
+            plataforma = plataforma_de(url)
+            objetivo = url
+            if plataforma == "Spotify":
+                titulo = titulo_spotify(url)
+                if not titulo:
+                    raise RuntimeError("No se pudo leer la canción de Spotify")
+                objetivo = f"ytsearch1:{titulo} official audio" if formato == "mp3" else f"ytsearch1:{titulo} official video"
+            elif plataforma == "SoundCloud" and formato == "mp4":
+                formato = "mp3"  # SoundCloud solo tiene audio
+
+            info = None
+            ultimo_error = None
+            for respaldo in (False, True):
+                try:
+                    with yt_dlp.YoutubeDL(opciones_ydl(formato, carpeta, cal_v, cal_a, hook, respaldo)) as ydl:
+                        info = ydl.extract_info(objetivo, download=True)
+                        if info and info.get("entries"):
+                            info = info["entries"][0]
+                    if buscar_archivo_final(carpeta, formato):
+                        break
+                except Exception as e:
+                    ultimo_error = e
+            archivo = buscar_archivo_final(carpeta, formato)
+            if not archivo:
+                msg = str(ultimo_error or "La plataforma no permitió la descarga")
+                if "Sign in to confirm" in msg or "bot" in msg.lower():
+                    msg = "YouTube bloqueó temporalmente al servidor. Intenta más tarde o usa la app de PC."
+                elif "duration" in msg.lower() or "does not pass filter" in msg:
+                    msg = f"El video es demasiado largo (máximo {DURACION_MAXIMA_SEG // 60} minutos)."
+                raise RuntimeError(msg)
+
+            ext = os.path.splitext(archivo)[1].lstrip(".") or formato
+            titulo = (info or {}).get("title") or os.path.splitext(os.path.basename(archivo))[0]
+            t.update({
+                "estado": "listo", "porcentaje": 100, "texto": "¡Listo! Descargando a tu dispositivo...",
+                "titulo": titulo, "nombre": nombre_seguro(titulo, ext), "archivo_local": archivo,
+                "tamano": os.path.getsize(archivo), "formato": ext.upper(),
+            })
+        except Exception as e:
+            t.update({"estado": "error", "texto": "Error en la descarga", "error": str(e)[:300]})
+            shutil.rmtree(carpeta, ignore_errors=True)
+
+
+def limpiador():
+    """Borra archivos y trabajos viejos para no llenar el disco del servidor."""
+    while True:
+        time.sleep(60)
+        limite = time.time() - MINUTOS_PARA_BORRAR * 60
+        with trabajos_lock:
+            viejos = [tid for tid, t in trabajos.items() if t["creado"] < limite]
+            for tid in viejos:
+                trabajos.pop(tid, None)
+                shutil.rmtree(os.path.join(CARPETA_TRABAJOS, tid), ignore_errors=True)
+
+
+# ================= SERVIDOR HTTP =================
+class Manejador(BaseHTTPRequestHandler):
+    server_version = "DescargaFacilNube/1.0"
+
+    def log_message(self, fmt, *args):
+        print("[%s] %s" % (self.client_ip(), fmt % args), flush=True)
+
+    def client_ip(self):
+        xff = self.headers.get("X-Forwarded-For", "")
+        return xff.split(",")[0].strip() if xff else self.client_address[0]
+
+    def cors(self):
+        origen = self.headers.get("Origin")
+        if origen_permitido(origen):
+            self.send_header("Access-Control-Allow-Origin", origen)
+            self.send_header("Vary", "Origin")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Max-Age", "600")
+
+    def responder_json(self, codigo, datos):
+        cuerpo = json.dumps(datos, ensure_ascii=False).encode("utf-8")
+        self.send_response(codigo)
+        self.cors()
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(cuerpo)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(cuerpo)
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.cors()
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def do_HEAD(self):
+        self.send_response(200)
+        self.end_headers()
+
+    def do_GET(self):
+        ruta = urlparse(self.path)
+        params = parse_qs(ruta.query)
+        if ruta.path in ("/", "/ping"):
+            return self.responder_json(200, {"app": "DescargaFacilNube", "ok": True})
+
+        tid = (params.get("id") or [""])[0]
+        t = trabajos.get(tid)
+
+        if ruta.path == "/estado":
+            if not t:
+                return self.responder_json(404, {"error": "Descarga no encontrada o expirada"})
+            publico = {k: v for k, v in t.items() if k not in ("archivo_local", "creado", "ip")}
+            return self.responder_json(200, publico)
+
+        if ruta.path == "/archivo":
+            if not t or t.get("estado") != "listo" or not os.path.exists(t.get("archivo_local", "")):
+                return self.responder_json(404, {"error": "El archivo ya no está disponible. Vuelve a descargarlo."})
+            ruta_archivo = t["archivo_local"]
+            nombre = t["nombre"]
+            ascii_nombre = unicodedata.normalize("NFKD", nombre).encode("ascii", "ignore").decode() or "descarga"
+            ascii_nombre = ascii_nombre.replace('"', "")
+            tipo = "audio/mpeg" if nombre.lower().endswith(".mp3") else "video/mp4"
+            self.send_response(200)
+            self.cors()
+            self.send_header("Content-Type", tipo)
+            self.send_header("Content-Length", str(os.path.getsize(ruta_archivo)))
+            self.send_header("Content-Disposition",
+                             f'attachment; filename="{ascii_nombre}"; filename*=UTF-8\'\'{quote(nombre)}')
+            self.end_headers()
+            with open(ruta_archivo, "rb") as f:
+                shutil.copyfileobj(f, self.wfile, 1024 * 256)
+            return
+
+        return self.responder_json(404, {"error": "Ruta desconocida"})
+
+    def do_POST(self):
+        if urlparse(self.path).path != "/descargar":
+            return self.responder_json(404, {"error": "Ruta desconocida"})
+        origen = self.headers.get("Origin")
+        if origen and not origen_permitido(origen):
+            return self.responder_json(403, {"error": "Origen no permitido"})
+
+        largo = int(self.headers.get("Content-Length") or 0)
+        if not 0 < largo <= 10000:
+            return self.responder_json(400, {"error": "Petición inválida"})
+        try:
+            datos = json.loads(self.rfile.read(largo).decode("utf-8"))
+        except Exception:
+            return self.responder_json(400, {"error": "JSON inválido"})
+
+        url = normalizar_url(str(datos.get("url", "")))
+        if not re.match(r"^https?://", url) or not plataforma_de(url):
+            return self.responder_json(400, {"error": "Enlace no válido o plataforma no soportada"})
+
+        ip = self.client_ip()
+        if not limite_ip_ok(ip):
+            return self.responder_json(429, {"error": f"Llegaste al límite de {DESCARGAS_POR_HORA_POR_IP} descargas por hora. Intenta más tarde."})
+
+        formato = "mp3" if datos.get("formato") == "mp3" else "mp4"
+        cal_v = str(datos.get("calidad_video", "MAX")).upper().replace("P", "")
+        cal_v = cal_v if cal_v in ("MAX", "1080", "720", "480") else "720"
+        cal_a = str(datos.get("calidad_audio", "320"))
+        cal_a = cal_a if cal_a in ("320", "256", "192", "128") else "320"
+
+        tid = uuid.uuid4().hex
+        with trabajos_lock:
+            trabajos[tid] = {
+                "id": tid, "estado": "en_cola", "porcentaje": 0, "texto": "En cola...",
+                "formato": formato.upper(), "titulo": "", "error": "",
+                "creado": time.time(), "ip": ip,
+            }
+        threading.Thread(target=ejecutar_descarga, args=(tid, url, formato, cal_v, cal_a), daemon=True).start()
+        return self.responder_json(200, {"id": tid})
+
+
+def main():
+    os.makedirs(CARPETA_TRABAJOS, exist_ok=True)
+    threading.Thread(target=limpiador, daemon=True).start()
+    servidor = ThreadingHTTPServer(("0.0.0.0", PUERTO), Manejador)
+    servidor.daemon_threads = True
+    print(f"DescargaFácil Nube escuchando en el puerto {PUERTO}", flush=True)
+    servidor.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: descargafacil-nube
+    runtime: docker
+    plan: free
+    rootDir: servidor
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /ping
+    autoDeploy: true
