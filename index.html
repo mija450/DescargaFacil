@@ -2,1052 +2,1071 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e14">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="description" content="DescargaFácil Pro — descarga videos y música de varias plataformas. Vista previa interactiva.">
   <title>DescargaFácil Pro Multi-Plataforma | Vyntix Technology</title>
   <style>
-    :root {
+    :root, [data-theme="termux"] {
       --bg-main: #0b0e14;
       --bg-panel: #111620;
       --bg-card: #161c28;
       --bg-input: #141923;
-      --border-color: #1f2937;
+      --border-color: #2a3646;
       --text-main: #e5e7eb;
       --text-muted: #8b95a5;
       --accent-primary: #00b8d4;
       --accent-green: #00e676;
-      --accent-yt: #ff0033;
+      --on-accent: #041318;
       --terminal-text: #00e676;
+      --titlebar-bg: #161c28;
+      --titlebar-text: #e5e7eb;
+      --danger: #ff4d6d;
+      --radius: 10px;
+      --safe-b: env(safe-area-inset-bottom, 0px);
     }
-
-    /* TEMA 2: CYBERPUNK */
     [data-theme="cyberpunk"] {
-      --bg-main: #0d0618;
-      --bg-panel: #150b24;
-      --bg-card: #1e1035;
-      --bg-input: #190d2c;
-      --border-color: #3b1d66;
-      --text-main: #f3e8ff;
-      --text-muted: #a78bfa;
-      --accent-primary: #ff2a85;
-      --accent-green: #00f5d4;
-      --terminal-text: #ff2a85;
+      --bg-main: #0d0618; --bg-panel: #150b24; --bg-card: #1e1035; --bg-input: #190d2c;
+      --border-color: #3b1d66; --text-main: #f3e8ff; --text-muted: #a78bfa;
+      --accent-primary: #ff2a85; --accent-green: #00f5d4; --on-accent: #1a0010;
+      --terminal-text: #ff2a85; --titlebar-bg: #1e1035; --titlebar-text: #f3e8ff;
     }
-
-    /* TEMA 3: VYNTIX OLED */
     [data-theme="oled"] {
-      --bg-main: #000000;
-      --bg-panel: #070709;
-      --bg-card: #0f1014;
-      --bg-input: #0c0d10;
-      --border-color: #1c1e26;
-      --text-main: #ffffff;
-      --text-muted: #71717a;
-      --accent-primary: #3b82f6;
-      --accent-green: #10b981;
-      --terminal-text: #3b82f6;
+      --bg-main: #000; --bg-panel: #070709; --bg-card: #0f1014; --bg-input: #0c0d10;
+      --border-color: #1c1e26; --text-main: #fff; --text-muted: #8a8a93;
+      --accent-primary: #3b82f6; --accent-green: #10b981; --on-accent: #fff;
+      --terminal-text: #3b82f6; --titlebar-bg: #0f1014; --titlebar-text: #fff;
     }
-
-    /* TEMA 4: CRIMSON RED */
     [data-theme="crimson"] {
-      --bg-main: #120709;
-      --bg-panel: #1b0b0e;
-      --bg-card: #261014;
-      --bg-input: #200d11;
-      --border-color: #451a22;
-      --text-main: #ffe4e6;
-      --text-muted: #fda4af;
-      --accent-primary: #f43f5e;
-      --accent-green: #fb7185;
-      --terminal-text: #f43f5e;
+      --bg-main: #120709; --bg-panel: #1b0b0e; --bg-card: #261014; --bg-input: #200d11;
+      --border-color: #451a22; --text-main: #ffe4e6; --text-muted: #fda4af;
+      --accent-primary: #f43f5e; --accent-green: #fb7185; --on-accent: #fff;
+      --terminal-text: #f43f5e; --titlebar-bg: #261014; --titlebar-text: #ffe4e6;
     }
-
-    /* TEMA 5: ARCTIC LIGHT */
     [data-theme="light"] {
-      --bg-main: #eef2f6;
-      --bg-panel: #ffffff;
-      --bg-card: #f8fafc;
-      --bg-input: #f1f5f9;
-      --border-color: #cbd5e1;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --accent-primary: #0284c7;
-      --accent-green: #059669;
-      --terminal-text: #0284c7;
+      --bg-main: #eef2f6; --bg-panel: #fff; --bg-card: #f8fafc; --bg-input: #f1f5f9;
+      --border-color: #cbd5e1; --text-main: #0f172a; --text-muted: #475569;
+      --accent-primary: #0284c7; --accent-green: #059669; --on-accent: #fff;
+      --terminal-text: #0284c7; --titlebar-bg: #fff; --titlebar-text: #111827;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
-      background-color: var(--bg-main);
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg-main);
       color: var(--text-main);
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    /* BARRA SUPERIOR DE DESCARGA REAL */
-    .download-banner {
-      background: linear-gradient(90deg, #091522 0%, #0f2537 50%, #091522 100%);
-      border-bottom: 1px solid #1e3a5f;
-      padding: 10px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      color: #e2e8f0;
-      font-size: 13px;
-    }
-
-    .download-banner-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .badge-live {
-      background: rgba(0, 230, 118, 0.15);
-      color: #00e676;
-      border: 1px solid rgba(0, 230, 118, 0.4);
-      padding: 2px 8px;
-      border-radius: 4px;
-      font-weight: 700;
-      font-size: 11px;
-      letter-spacing: 0.5px;
-    }
-
-    .btn-real-exe {
-      background: #00e676;
-      color: #051b11;
-      text-decoration: none;
-      font-weight: 800;
-      padding: 8px 16px;
-      border-radius: 5px;
-      font-size: 13px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 0 15px rgba(0, 230, 118, 0.3);
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-
-    .btn-real-exe:hover {
-      transform: translateY(-1px);
-      filter: brightness(1.08);
-    }
-
-    /* VENTANA PRINCIPAL DE LA APP */
-    .app-shell {
-      max-width: 1380px;
-      width: 100%;
-      margin: 14px auto;
-      background: var(--bg-main);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-    }
-
-    /* BARRA DE TÍTULO ESTILO WINDOWS */
-    .window-titlebar {
-      background: #ffffff;
-      color: #111827;
-      padding: 6px 12px;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid #d1d5db;
-    }
-
-    .window-title-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-    }
-
-    .window-title-left img {
-      width: 16px;
-      height: 16px;
-      border-radius: 3px;
-    }
-
-    .window-controls {
-      display: flex;
-      gap: 14px;
-      color: #4b5563;
-      font-family: monospace;
-      font-size: 13px;
-    }
-
-    /* BARRA TERMINAL Y SELECTOR DE TEMAS */
-    .top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 18px;
-      gap: 12px;
-    }
-
-    .terminal-prompt {
-      font-family: 'Consolas', 'Courier New', monospace;
-      color: var(--terminal-text);
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .theme-selector {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .theme-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-right: 4px;
-      letter-spacing: 0.5px;
-    }
-
-    .theme-btn {
-      background: var(--bg-card);
-      color: var(--text-muted);
-      border: 1px solid var(--border-color);
-      padding: 6px 12px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .theme-btn:hover {
-      color: var(--text-main);
-    }
-
-    .theme-btn.active {
-      background: var(--accent-primary);
-      color: #041318;
-      border-color: var(--accent-primary);
-      font-weight: 700;
-    }
-
-    /* GRID PRINCIPAL DE 2 COLUMNAS */
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1.12fr 0.88fr;
-      gap: 16px;
-      padding: 0 18px 16px 18px;
-      flex: 1;
-    }
-
-    @media (max-width: 980px) {
-      .main-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    /* COLUMNA IZQUIERDA */
-    .left-col {
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-
-    .brand-header {
-      text-align: center;
-      padding: 4px 0 2px 0;
-    }
-
-    .avatar-logo {
-      width: 58px;
-      height: 58px;
-      border-radius: 10px;
-      object-fit: cover;
-      margin-bottom: 4px;
-    }
-
-    .ascii-title {
-      font-family: 'Consolas', 'Courier New', monospace;
-      font-size: clamp(8.5px, 1.15vw, 12px);
-      line-height: 1.12;
-      font-weight: 700;
-      background: linear-gradient(90deg, #00e5ff, #a855f7, #00e676);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      user-select: none;
-      white-space: pre;
+      transition: background-color .2s, color .2s;
       overflow-x: hidden;
     }
+    button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent-primary); outline-offset: 2px; }
+    .mono { font-family: 'Consolas', 'SFMono-Regular', 'Courier New', monospace; }
 
-    .engine-subtitle {
+    /* ---------- BANNER DE DESCARGA ---------- */
+    .download-banner {
+      background: linear-gradient(90deg, #091522, #0f2537 50%, #091522);
+      border-bottom: 1px solid #1e3a5f;
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; color: #e2e8f0; font-size: 13px;
+    }
+    .download-banner-info { display: flex; align-items: center; gap: 10px; flex: 1 1 320px; line-height: 1.4; }
+    .badge-live {
+      background: rgba(0,230,118,.15); color: #00e676; border: 1px solid rgba(0,230,118,.4);
+      padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 11px; white-space: nowrap;
+    }
+    .btn-real-exe {
+      background: #00e676; color: #051b11; text-decoration: none; font-weight: 800;
+      padding: 10px 16px; border-radius: 6px; font-size: 13px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 0 15px rgba(0,230,118,.3); transition: transform .15s, filter .15s;
+    }
+    .btn-real-exe:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+    /* ---------- VENTANA ---------- */
+    .app-shell {
+      width: 100%; margin: 0;
+      background: var(--bg-main); border: 0; border-radius: 0;
+      overflow: hidden; box-shadow: none;
+      display: flex; flex-direction: column; flex: 1;
+    }
+    .window-titlebar {
+      background: var(--titlebar-bg); color: var(--titlebar-text);
+      padding: 7px 12px; font-size: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .window-title-left { display: flex; align-items: center; gap: 8px; font-weight: 600; min-width: 0; }
+    .window-title-left span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .window-controls { display: flex; gap: 16px; opacity: .7; font-size: 13px; }
+
+    .logo-img, .logo-fallback { width: 18px; height: 18px; border-radius: 4px; flex-shrink: 0; object-fit: contain; border: 0; outline: 0; background: transparent; display: block; }
+    .logo-fallback {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #00e5ff, #a855f7); color: #fff; font-weight: 900; font-size: 10px;
+    }
+    .avatar .logo-img, .avatar .logo-fallback { width: 72px; height: 72px; border-radius: 16px; font-size: 32px; filter: drop-shadow(0 6px 18px rgba(0,229,255,.25)); }
+    .avatar { justify-content: center; }
+
+    /* ---------- BARRA SUPERIOR / TEMAS ---------- */
+    .top-bar {
+      max-width: 1700px; width: 100%; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      padding: 12px 18px; gap: 10px;
+    }
+    .terminal-prompt { color: var(--terminal-text); font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .theme-selector { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .theme-selector::-webkit-scrollbar { display: none; }
+    .theme-label { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-right: 2px; letter-spacing: .5px; flex-shrink: 0; }
+    .theme-btn {
+      background: var(--bg-card); color: var(--text-muted); border: 1px solid var(--border-color);
+      padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
+      transition: all .15s; white-space: nowrap; flex-shrink: 0;
+    }
+    .theme-btn:hover { color: var(--text-main); }
+    .theme-btn.active { background: var(--accent-primary); color: var(--on-accent); border-color: var(--accent-primary); font-weight: 700; }
+    .theme-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+
+    /* ---------- GRID PRINCIPAL ---------- */
+    .main-grid { display: grid; grid-template-columns: 1.12fr .88fr; gap: 18px; padding: 0 22px 18px; flex: 1; width: 100%; max-width: 1700px; margin: 0 auto; align-content: start; }
+    .left-col, .right-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+    .brand-header { text-align: center; padding: 2px 0; }
+    .avatar { display: inline-flex; margin-bottom: 4px; }
+    .ascii-title {
       font-family: 'Consolas', 'Courier New', monospace;
-      color: var(--accent-green);
-      font-size: 11.5px;
-      font-weight: 700;
-      margin-top: 4px;
-      letter-spacing: 0.6px;
+      font-size: clamp(6px, 1.9vw, 12px); line-height: 1.12; font-weight: 700;
+      background: linear-gradient(90deg, #00e5ff, #a855f7, #00e676);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      user-select: none; white-space: pre; overflow: hidden; display: inline-block; max-width: 100%;
     }
+    .engine-subtitle { color: var(--accent-green); font-size: 11.5px; font-weight: 700; margin-top: 4px; letter-spacing: .6px; }
 
-    .section-caption {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      letter-spacing: 0.4px;
-    }
+    .section-caption { font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: .4px; }
+    .card { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: var(--radius); }
 
-    /* GRILLA 3x3 DE PLATAFORMAS */
-    .platforms-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
+    /* Plataformas */
+    .platforms-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .plat-btn {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: var(--text-muted);
-      padding: 8px 12px;
-      border-radius: 4px;
-      font-size: 12.5px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      text-align: left;
+      --pc: var(--accent-primary);
+      background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-muted);
+      padding: 9px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+      display: flex; align-items: center; gap: 8px; transition: all .15s; text-align: left; min-height: 42px;
+      white-space: nowrap; overflow: hidden;
     }
-
-    .plat-btn:hover {
-      border-color: var(--accent-primary);
-      color: var(--text-main);
-    }
-
-    .plat-btn.active {
-      background: #ff0033;
-      border-color: #ff0033;
-      color: #ffffff;
-      font-weight: 700;
-    }
-
+    .plat-btn:hover { border-color: var(--pc); color: var(--text-main); }
+    .plat-btn.active { background: var(--pc); border-color: var(--pc); color: var(--pc-text, #fff); font-weight: 700; box-shadow: 0 4px 14px -6px var(--pc); }
     .plat-icon {
-      width: 18px;
-      height: 18px;
-      border-radius: 4px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 800;
-      flex-shrink: 0;
+      width: 20px; height: 20px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; flex-shrink: 0;
     }
+    .plat-btn.active .plat-icon { box-shadow: 0 0 0 1.5px rgba(255,255,255,.7); }
 
-    /* BARRA DE URL */
-    .url-bar {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-color);
-      border-radius: 5px;
-      padding: 6px;
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
+    /* URL */
+    .url-bar { padding: 6px; display: flex; gap: 6px; align-items: center; }
     .url-input {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: var(--text-main);
-      padding: 7px 10px;
-      font-size: 13px;
-      outline: none;
+      flex: 1; min-width: 0; background: transparent; border: none; color: var(--text-main);
+      padding: 9px 10px; font-size: 14px; outline: none;
     }
-
-    .url-input::placeholder {
-      color: var(--text-muted);
-    }
-
+    .url-input::placeholder { color: var(--text-muted); }
+    .url-bar.error { border-color: var(--danger); animation: shake .3s; }
+    @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
     .btn-small {
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border-color);
-      padding: 7px 12px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
+      padding: 8px 12px; border-radius: 6px; font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; min-height: 38px;
     }
+    .btn-small:hover { border-color: var(--accent-primary); }
+    .btn-detect { background: var(--accent-primary); color: var(--on-accent); border-color: var(--accent-primary); font-weight: 700; }
+    .btn-icon { width: 38px; justify-content: center; padding: 0; }
 
-    .btn-small:hover {
-      border-color: var(--accent-primary);
-    }
-
-    .btn-detect {
-      background: var(--accent-primary);
-      color: #041318;
-      border: none;
-      font-weight: 700;
-    }
-
-    /* TARJETA DE VISTA PREVIA */
-    .preview-box {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      padding: 12px;
-      display: grid;
-      grid-template-columns: 185px 1fr;
-      gap: 14px;
-      align-items: center;
-    }
-
-    @media (max-width: 560px) {
-      .preview-box {
-        grid-template-columns: 1fr;
-      }
-    }
-
+    /* Vista previa */
+    .preview-box { padding: 12px; display: grid; grid-template-columns: 185px 1fr; gap: 14px; align-items: center; }
     .thumb-slot {
-      height: 108px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-muted);
-      font-family: 'Consolas', monospace;
-      font-size: 11px;
-      overflow: hidden;
-      position: relative;
+      aspect-ratio: 16 / 9; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; color: var(--text-muted);
+      font-family: 'Consolas', monospace; font-size: 11px; overflow: hidden; position: relative; text-align: center;
     }
-
-    .thumb-slot.has-media {
-      background: linear-gradient(135deg, #0f172a, #1e293b);
-      color: #00e676;
-      flex-direction: column;
-      gap: 4px;
-      text-align: center;
-      padding: 8px;
+    .thumb-slot.has-media { color: #fff; flex-direction: column; gap: 4px; padding: 8px; border-color: transparent; }
+    .thumb-slot .thumb-play {
+      width: 34px; height: 34px; border-radius: 50%; background: rgba(0,0,0,.35); display: flex;
+      align-items: center; justify-content: center; font-size: 14px; backdrop-filter: blur(2px);
     }
-
-    .preview-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+    .thumb-slot .thumb-dur {
+      position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,.7); color: #fff;
+      padding: 1px 5px; border-radius: 3px; font-size: 10px;
     }
+    .preview-meta { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .meta-plat { font-size: 11px; font-weight: 800; color: var(--accent-green); letter-spacing: .4px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .demo-chip { font-size: 9.5px; padding: 1px 6px; border-radius: 3px; border: 1px solid var(--border-color); color: var(--text-muted); letter-spacing: .5px; }
+    .meta-title { font-size: 14px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+    .meta-sub { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
 
-    .meta-plat {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--accent-green);
-      letter-spacing: 0.4px;
-    }
-
-    .meta-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      line-height: 1.35;
-      color: var(--text-main);
-    }
-
-    .meta-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    /* CALIDAD */
-    .quality-bar {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-color);
-      border-radius: 5px;
-      padding: 8px 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
+    /* Calidad */
+    .quality-bar { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+    .qual-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .qual-row .section-caption { min-width: 64px; }
     .qual-btn {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: var(--text-muted);
-      padding: 5px 12px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+      background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-muted);
+      padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; min-height: 34px;
     }
+    .qual-btn.active { background: var(--accent-primary); color: var(--on-accent); border-color: var(--accent-primary); font-weight: 700; }
 
-    .qual-btn.active {
-      background: var(--accent-primary);
-      color: #041318;
-      border-color: var(--accent-primary);
-      font-weight: 700;
+    /* Progreso */
+    .progress-section { display: flex; flex-direction: column; gap: 6px; }
+    .progress-labels { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--text-muted); }
+    .progress-labels #statusText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .progress-pct { color: var(--accent-green); font-weight: 700; font-family: monospace; flex-shrink: 0; }
+    .progress-track { width: 100%; height: 8px; background: var(--bg-card); border-radius: 6px; overflow: hidden; border: 1px solid var(--border-color); }
+    .progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--accent-primary), var(--accent-green)); transition: width .2s linear; }
+    .progress-extra { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); font-family: monospace; min-height: 14px; }
+
+    /* Botones de acción */
+    .action-dual { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-mp4, .btn-mp3, .btn-cancel {
+      border: none; padding: 14px 10px; border-radius: 8px; font-size: 13px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; text-align: center;
+      transition: filter .15s, transform .1s;
     }
+    .btn-mp4 { background: #00b8d4; color: #03151a; }
+    .btn-mp3 { background: #00e676; color: #041c10; }
+    .btn-cancel { background: var(--danger); color: #fff; grid-column: 1 / -1; display: none; }
+    .downloading .btn-mp4, .downloading .btn-mp3 { display: none; }
+    .downloading .btn-cancel { display: flex; }
+    .btn-mp4:hover, .btn-mp3:hover { filter: brightness(1.08); }
+    .btn-mp4:active, .btn-mp3:active, .btn-cancel:active { transform: scale(.98); }
 
-    /* PROGRESO */
-    .progress-section {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .progress-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .progress-pct {
-      color: var(--accent-green);
-      font-weight: 700;
-      font-family: monospace;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 6px;
-      background: var(--bg-card);
-      border-radius: 4px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent-primary), var(--accent-green));
-      transition: width 0.15s linear;
-    }
-
-    /* BOTONES PRINCIPALES MP4 / MP3 */
-    .action-dual {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .btn-mp4 {
-      background: #00b8d4;
-      color: #03151a;
-      border: none;
-      padding: 13px;
-      border-radius: 5px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .btn-mp3 {
-      background: #00e676;
-      color: #041c10;
-      border: none;
-      padding: 13px;
-      border-radius: 5px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .btn-mp4:hover, .btn-mp3:hover {
-      filter: brightness(1.08);
-    }
-
+    .folder-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .folder-btn {
-      width: 100%;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
-      padding: 8px;
-      border-radius: 4px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
+      width: 100%; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
+      padding: 10px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700; min-height: 40px;
     }
+    .folder-btn.secondary { color: var(--text-muted); font-weight: 600; }
+    .folder-btn:hover { border-color: var(--accent-primary); }
 
-    .folder-btn.secondary {
-      color: var(--text-muted);
-      font-weight: 600;
+    /* ---------- HISTORIAL ---------- */
+    .right-col { padding: 14px; justify-content: space-between; }
+    .history-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .history-title { font-size: 14px; font-weight: 800; letter-spacing: .4px; }
+    .history-count { font-size: 12px; font-weight: 700; color: var(--accent-green); }
+    .history-search {
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border-color); color: var(--text-main);
+      border-radius: 6px; padding: 9px 10px; font-size: 13px; outline: none; margin-top: 8px;
     }
-
-    /* COLUMNA DERECHA: HISTORIAL DE DESCARGAS */
-    .right-col {
-      background: var(--bg-panel);
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .history-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .history-title {
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-    }
-
-    .history-count {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent-green);
-    }
-
+    .history-search:focus { border-color: var(--accent-primary); }
+    .table-head, .history-row { display: grid; grid-template-columns: 52px 92px 46px 1fr; gap: 6px; align-items: center; }
     .table-head {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 4px;
-      padding: 7px 10px;
-      display: grid;
-      grid-template-columns: 62px 84px 62px 1fr;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-top: 8px;
+      background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 6px;
+      padding: 7px 10px; font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-top: 8px;
     }
-
     .history-list {
-      flex: 1;
-      min-height: 290px;
-      max-height: 360px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-top: 6px;
+      flex: 1; min-height: 260px; max-height: 380px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      display: flex; flex-direction: column; gap: 4px; margin-top: 6px;
     }
-
     .history-row {
-      display: grid;
-      grid-template-columns: 62px 84px 62px 1fr;
-      padding: 8px 10px;
-      background: var(--bg-card);
-      border: 1px solid transparent;
-      border-radius: 4px;
-      font-size: 12px;
-      cursor: pointer;
-      align-items: center;
+      padding: 9px 10px; background: var(--bg-card); border: 1px solid transparent; border-radius: 6px;
+      font-size: 12px; text-align: left; width: 100%;
     }
-
-    .history-row:hover, .history-row.selected {
-      border-color: var(--accent-primary);
+    .history-row:hover, .history-row.selected { border-color: var(--accent-primary); }
+    .history-row .h-plat { display: flex; align-items: center; gap: 5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .history-row .h-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .history-row .h-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tag-type { font-weight: 700; font-size: 11px; color: var(--accent-green); }
+    .tag-type.mp4 { color: var(--accent-primary); }
+    .empty-state {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      color: var(--text-muted); font-size: 12.5px; text-align: center; padding: 30px 10px;
     }
-
-    .tag-type {
-      font-weight: 700;
-      font-size: 11px;
-      color: var(--accent-green);
-    }
+    .empty-state .big { font-size: 34px; opacity: .6; }
 
     .detail-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 5px;
-      padding: 12px;
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.45;
-      min-height: 76px;
-      display: flex;
-      align-items: center;
+      background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px;
+      font-size: 12px; color: var(--text-muted); line-height: 1.55; min-height: 76px; display: flex; align-items: center;
+      overflow-wrap: anywhere;
     }
-
-    .history-actions {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr 1fr;
-      gap: 8px;
-    }
-
+    .detail-box strong.t { color: var(--text-main); font-size: 13px; }
+    .detail-box code { color: var(--accent-green); font-size: 11.5px; }
+    .history-actions { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 8px; }
     .btn-play {
-      background: var(--accent-primary);
-      color: #041318;
-      border: none;
-      padding: 9px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      background: var(--accent-primary); color: var(--on-accent); border: none; padding: 10px; border-radius: 6px;
+      font-size: 12px; font-weight: 700; min-height: 42px;
     }
-
     .btn-hist-sec {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
-      padding: 9px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
+      background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
+      padding: 10px; border-radius: 6px; font-size: 12px; font-weight: 600; min-height: 42px;
+    }
+    .btn-hist-sec:hover { border-color: var(--accent-primary); }
+
+    .app-footer {
+      border-top: 1px solid var(--border-color); padding: 10px 16px; text-align: center;
+      font-family: 'Consolas', monospace; font-size: 11px; color: var(--text-muted); letter-spacing: .6px; line-height: 1.6;
     }
 
-    /* FOOTER */
-    .app-footer {
-      border-top: 1px solid var(--border-color);
-      padding: 8px 16px;
-      text-align: center;
-      font-family: 'Consolas', monospace;
-      font-size: 11px;
-      color: var(--text-muted);
-      letter-spacing: 0.8px;
+    /* ---------- INSTRUCCIONES ---------- */
+    .help-section { grid-column: 1 / -1; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .help-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .help-head h2 { font-size: 16px; font-weight: 800; letter-spacing: .3px; }
+    .help-head p { font-size: 12.5px; color: var(--text-muted); }
+    .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; counter-reset: st; }
+    .step { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; padding: 12px; font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+    .step b { display: block; color: var(--text-main); font-size: 13px; margin-bottom: 4px; }
+    .step::before { counter-increment: st; content: counter(st); display: inline-flex; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-primary); color: var(--on-accent); font-weight: 800; font-size: 12px; align-items: center; justify-content: center; margin-bottom: 8px; }
+    .faq { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+    .faq details { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 10px; }
+    .faq summary { cursor: pointer; padding: 12px 14px; font-size: 13px; font-weight: 700; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: '+'; color: var(--accent-primary); font-size: 16px; line-height: 1; }
+    .faq details[open] summary::after { content: '−'; }
+    .faq details[open] { border-color: var(--accent-primary); }
+    .faq .ans { padding: 0 14px 14px; font-size: 12.5px; color: var(--text-muted); line-height: 1.6; }
+    .faq .ans ol, .faq .ans ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+    .faq .ans code, .help-section kbd { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 4px; padding: 1px 5px; font-size: 11.5px; color: var(--accent-green); font-family: 'Consolas', monospace; }
+    .formats { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 4px; }
+    .formats th, .formats td { border: 1px solid var(--border-color); padding: 6px 8px; text-align: left; }
+    .formats th { background: var(--bg-input); color: var(--text-main); }
+    .legal { font-size: 11.5px; color: var(--text-muted); border: 1px dashed var(--border-color); border-radius: 8px; padding: 10px 12px; line-height: 1.55; }
+    .btn-help-top { background: var(--bg-card); border: 1px solid var(--accent-primary); color: var(--accent-primary); padding: 7px 12px; border-radius: 6px; font-size: 12px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+    @media (max-width: 1100px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 760px) { .faq { grid-template-columns: 1fr; } .steps { grid-template-columns: 1fr 1fr; } }
+
+    /* ---------- TOAST ---------- */
+    .toast-wrap {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + var(--safe-b));
+      display: flex; flex-direction: column; gap: 8px; z-index: 100; width: min(92vw, 420px); pointer-events: none;
+    }
+    .toast {
+      background: var(--bg-panel); color: var(--text-main); border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent-primary); padding: 12px 14px; border-radius: 8px; font-size: 13px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.4); animation: toastIn .25s ease; line-height: 1.4;
+    }
+    .toast.ok { border-left-color: var(--accent-green); }
+    .toast.err { border-left-color: var(--danger); }
+    .toast.out { animation: toastOut .25s ease forwards; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } }
+    @keyframes toastOut { to { opacity: 0; transform: translateY(10px); } }
+
+    /* ---------- NAVEGACIÓN INFERIOR (MÓVIL) ---------- */
+    .bottom-nav { display: none; }
+
+    /* ================= TABLET ================= */
+    @media (max-width: 980px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .history-list { max-height: 420px; }
+    }
+
+    /* ================= CELULAR ================= */
+    @media (max-width: 680px) {
+      body { padding-bottom: calc(64px + var(--safe-b)); }
+      .download-banner { padding: 10px 12px; font-size: 12px; }
+      .download-banner-info { flex-basis: 100%; }
+      .btn-real-exe { width: 100%; padding: 12px; }
+
+      .window-titlebar { display: none; }
+
+      .top-bar { padding: 12px 12px 8px; flex-direction: column; align-items: stretch; }
+      .terminal-prompt { font-size: 12px; }
+      .theme-label { display: none; }
+      .theme-btn { padding: 8px 12px; }
+
+      .main-grid { padding: 0 12px 14px; gap: 12px; }
+      .avatar .logo-img, .avatar .logo-fallback { width: 48px; height: 48px; font-size: 22px; }
+      .engine-subtitle { font-size: 10px; letter-spacing: .3px; }
+
+      .platforms-grid {
+        display: flex; overflow-x: auto; scroll-snap-type: x proximity; gap: 8px;
+        margin: 0 -12px; padding: 2px 12px 6px; scrollbar-width: none;
+      }
+      .platforms-grid::-webkit-scrollbar { display: none; }
+      .plat-btn { flex: 0 0 auto; scroll-snap-align: start; padding: 9px 14px; border-radius: 999px; min-height: 44px; }
+
+      .url-bar { flex-wrap: wrap; padding: 8px; }
+      .url-input { flex: 1 1 100%; font-size: 16px; padding: 10px 8px; }
+      .url-bar .btn-small { flex: 1; justify-content: center; min-height: 44px; font-size: 13px; }
+      .url-bar .btn-icon { flex: 0 0 44px; }
+
+      .preview-box { grid-template-columns: 120px 1fr; gap: 12px; padding: 10px; }
+      .meta-title { font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+      .meta-sub { font-size: 11.5px; }
+
+      .qual-row .section-caption { flex-basis: 100%; }
+      .qual-btn { flex: 1; min-height: 40px; padding: 6px 4px; }
+
+      .action-dual {
+        position: sticky; bottom: calc(68px + var(--safe-b)); z-index: 5;
+        background: var(--bg-main); padding: 8px 0; margin: -4px 0;
+      }
+      .btn-mp4, .btn-mp3, .btn-cancel { font-size: 12.5px; min-height: 52px; }
+
+      .folder-row { grid-template-columns: 1fr; }
+
+      .main-grid[data-tab="download"] .right-col, .main-grid[data-tab="download"] .help-section { display: none; }
+      .main-grid[data-tab="history"] .left-col, .main-grid[data-tab="history"] .help-section { display: none; }
+      .main-grid[data-tab="help"] .left-col, .main-grid[data-tab="help"] .right-col { display: none; }
+      .help-section { padding: 12px; }
+      .steps { grid-template-columns: 1fr; }
+      .btn-help-top { display: none; }
+      .right-col { padding: 12px; }
+      .history-list { max-height: none; min-height: 200px; }
+      .table-head, .history-row { grid-template-columns: 44px 82px 40px 1fr; gap: 6px; }
+      .history-row { padding: 12px 10px; }
+      .history-actions { grid-template-columns: 1fr 1fr 1fr; }
+      .btn-play, .btn-hist-sec { font-size: 11.5px; padding: 10px 6px; min-height: 46px; }
+
+      .app-footer { font-size: 10px; padding: 12px; }
+
+      .bottom-nav {
+        display: grid; grid-template-columns: 1fr 1fr 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+        background: var(--bg-panel); border-top: 1px solid var(--border-color);
+        padding: 6px 10px calc(6px + var(--safe-b));
+        box-shadow: 0 -8px 24px rgba(0,0,0,.25);
+      }
+      .nav-btn {
+        background: none; border: none; color: var(--text-muted); display: flex; flex-direction: column;
+        align-items: center; gap: 2px; padding: 6px; font-size: 11px; font-weight: 700; border-radius: 8px; position: relative;
+      }
+      .nav-btn .ico { font-size: 19px; line-height: 1; }
+      .nav-btn.active { color: var(--accent-primary); background: var(--bg-card); }
+      .nav-badge {
+        position: absolute; top: 2px; left: calc(50% + 8px); background: var(--accent-green); color: #041c10;
+        font-size: 10px; font-weight: 800; border-radius: 999px; padding: 0 6px; min-width: 18px; line-height: 16px; display: none;
+      }
+      .nav-badge.show { display: block; }
+      .toast-wrap { bottom: calc(150px + var(--safe-b)); }
+    }
+
+    @media (max-width: 380px) {
+      .preview-box { grid-template-columns: 1fr; }
+      .thumb-slot { max-height: 150px; }
+      .btn-mp4, .btn-mp3 { font-size: 11.5px; }
+      .table-head span:nth-child(1), .history-row > span:nth-child(1) { display: none; }
+      .table-head, .history-row { grid-template-columns: 78px 38px 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
 <body data-theme="termux">
 
-  <!-- BARRA SUPERIOR CON DESCARGA DIRECTA DEL .EXE REAL -->
   <div class="download-banner">
     <div class="download-banner-info">
-      <span class="badge-live">INTERFAZ REAL v3.0</span>
-      <span>Vista previa interactiva de <strong>DescargaFácil Pro</strong>. Para descargar videos y música reales en tu PC con FFmpeg integrado, obtén el programa portátil:</span>
+      <span class="badge-live">VISTA PREVIA v3.0</span>
+      <span>Demo interactiva de <strong>DescargaFácil Pro</strong>. Para descargar videos y música de verdad en tu PC (con FFmpeg integrado), baja el programa portátil:</span>
     </div>
-    <a class="btn-real-exe" href="https://github.com/mija450/DescargaFacil/releases/latest/download/descargafacil.exe">
-      ⬇ DESCARGAR .EXE OFICIAL PARA WINDOWS (GRATIS)
+    <a class="btn-real-exe" href="https://github.com/mija450/DescargaFacil/releases/latest/download/descargafacil.exe" rel="noopener">
+      ⬇ DESCARGAR .EXE PARA WINDOWS (GRATIS)
     </a>
   </div>
 
-  <!-- VENTANA IDÉNTICA A DESCARGAFÁCIL PRO -->
   <div class="app-shell">
     <div class="window-titlebar">
       <div class="window-title-left">
-        <img src="img/logo.png" onerror="this.onerror=null;this.src='logo.png';" alt="Logo">
+        <img class="logo-img" src="img/logo.png" alt="DescargaFácil" data-fallback="./img/logo.png|logo.png|../img/logo.png">
         <span>DescargaFácil Pro Multi-Plataforma | Vyntix Technology</span>
       </div>
-      <div class="window-controls">
-        <span>—</span>
-        <span>□</span>
-        <span>✕</span>
-      </div>
+      <div class="window-controls" aria-hidden="true"><span>—</span><span>□</span><span>✕</span></div>
     </div>
 
-    <!-- BARRA DE TERMINAL Y 5 TEMAS -->
     <div class="top-bar">
-      <div class="terminal-prompt">>_ root@vyntix:~# ./descargafacil --pro-engine</div>
-      <div class="theme-selector">
+      <div class="terminal-prompt mono">&gt;_ root@vyntix:~# ./descargafacil --pro-engine</div>
+      <div class="theme-selector" role="group" aria-label="Tema">
         <span class="theme-label">DISEÑO:</span>
-        <button class="theme-btn active" onclick="setTheme('termux', this)">Termux Hacker</button>
-        <button class="theme-btn" onclick="setTheme('cyberpunk', this)">Cyberpunk</button>
-        <button class="theme-btn" onclick="setTheme('oled', this)">Vyntix OLED</button>
-        <button class="theme-btn" onclick="setTheme('crimson', this)">Crimson Red</button>
-        <button class="theme-btn" onclick="setTheme('light', this)">Arctic Light</button>
+        <button class="theme-btn" data-theme-btn="termux"><span class="theme-dot" style="background:#00e676"></span>Termux Hacker</button>
+        <button class="theme-btn" data-theme-btn="cyberpunk"><span class="theme-dot" style="background:#ff2a85"></span>Cyberpunk</button>
+        <button class="theme-btn" data-theme-btn="oled"><span class="theme-dot" style="background:#3b82f6"></span>Vyntix OLED</button>
+        <button class="theme-btn" data-theme-btn="crimson"><span class="theme-dot" style="background:#f43f5e"></span>Crimson Red</button>
+        <button class="theme-btn" data-theme-btn="light"><span class="theme-dot" style="background:#0284c7"></span>Arctic Light</button>
+        <button class="btn-help-top" id="btnHelpTop">📖 Instrucciones</button>
       </div>
     </div>
 
-    <!-- CONTENIDO DE 2 COLUMNAS -->
-    <div class="main-grid">
-      <!-- COLUMNA IZQUIERDA -->
-      <div class="left-col">
+    <div class="main-grid" id="mainGrid" data-tab="download">
+      <section class="left-col" aria-label="Descargar">
         <div class="brand-header">
-          <img class="avatar-logo" src="img/logo.png" onerror="this.onerror=null;this.src='logo.png';" alt="Vyntix Avatar">
-          <div class="ascii-title">╔╦╗╔═╗╔═╗╔═╗╔═╗╦═╗╔═╗╔═╗╔═╗╔═╗╦╦  
- ║║║╣ ╚═╗║  ╠═╣╠╦╝║ ╦╠═╣╠╣ ╠═╣║║  
-═╩╝╚═╝╚═╝╚═╝╩ ╩╩╚═╚═╝╩ ╩╚  ╩ ╩╩╩═╝</div>
-          <div class="engine-subtitle">[ VYNTIX TERMUX ENGINE v3.0 ] :: FFMPEG: OK :: READY</div>
+          <div class="avatar"><img class="logo-img" src="img/logo.png" alt="Vyntix" data-fallback="./img/logo.png|logo.png|../img/logo.png"></div>
+          <div><div class="ascii-title" aria-label="DescargaFácil">╔╦╗╔═╗╔═╗╔═╗╔═╗╦═╗╔═╗╔═╗╔═╗╔═╗╦╦
+ ║║║╣ ╚═╗║  ╠═╣╠╦╝║ ╦╠═╣╠╣ ╠═╣║║
+═╩╝╚═╝╚═╝╚═╝╩ ╩╩╚═╚═╝╩ ╩╚  ╩ ╩╩╩═╝</div></div>
+          <div class="engine-subtitle mono">[ VYNTIX TERMUX ENGINE v3.0 ] :: FFMPEG: OK :: READY</div>
         </div>
 
-        <div class="section-caption">PLATAFORMA ACTIVA (AUTO-DETECCIÓN INTELIGENTE):</div>
-        <div class="platforms-grid" id="platformsGrid">
-          <button class="plat-btn active" data-plat="YouTube" onclick="selectPlatform('YouTube', this)">
-            <span class="plat-icon" style="background:#ff0033;color:#fff;">▶</span> YouTube
-          </button>
-          <button class="plat-btn" data-plat="Facebook" onclick="selectPlatform('Facebook', this)">
-            <span class="plat-icon" style="background:#1877f2;color:#fff;">f</span> Facebook
-          </button>
-          <button class="plat-btn" data-plat="Instagram" onclick="selectPlatform('Instagram', this)">
-            <span class="plat-icon" style="background:#e1306c;color:#fff;">◎</span> Instagram
-          </button>
-          <button class="plat-btn" data-plat="TikTok" onclick="selectPlatform('TikTok', this)">
-            <span class="plat-icon" style="background:#111;color:#00f2fe;border:1px solid #333;">♪</span> TikTok
-          </button>
-          <button class="plat-btn" data-plat="X (Twitter)" onclick="selectPlatform('X (Twitter)', this)">
-            <span class="plat-icon" style="background:#000;color:#fff;border:1px solid #333;">𝕏</span> X (Twitter)
-          </button>
-          <button class="plat-btn" data-plat="Snapchat" onclick="selectPlatform('Snapchat', this)">
-            <span class="plat-icon" style="background:#fffc00;color:#000;">👻</span> Snapchat
-          </button>
-          <button class="plat-btn" data-plat="Spotify" onclick="selectPlatform('Spotify', this)">
-            <span class="plat-icon" style="background:#1db954;color:#000;">●</span> Spotify
-          </button>
-          <button class="plat-btn" data-plat="Pinterest" onclick="selectPlatform('Pinterest', this)">
-            <span class="plat-icon" style="background:#e60023;color:#fff;">P</span> Pinterest
-          </button>
-          <button class="plat-btn" data-plat="SoundCloud" onclick="selectPlatform('SoundCloud', this)">
-            <span class="plat-icon" style="background:#ff5500;color:#fff;">☁</span> SoundCloud
-          </button>
+        <div class="section-caption">PLATAFORMA ACTIVA (AUTO-DETECCIÓN):</div>
+        <div class="platforms-grid" id="platformsGrid" role="group" aria-label="Plataformas"></div>
+
+        <div class="url-bar card" id="urlBar">
+          <input type="url" id="urlInput" class="url-input" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pega aquí el enlace del video o canción...">
+          <button class="btn-small" id="btnPaste">📋 Pegar</button>
+          <button class="btn-small btn-detect" id="btnDetect">🔍 Detectar</button>
+          <button class="btn-small btn-icon" id="btnClear" aria-label="Limpiar">✕</button>
         </div>
 
-        <!-- ENTRADA DE URL -->
-        <div class="url-bar">
-          <input type="text" id="urlInput" class="url-input" placeholder="Pega aquí el enlace del video o canción (o pulsa Pegar para probar)...">
-          <button class="btn-small" onclick="pasteDemoUrl()">📋 Pegar</button>
-          <button class="btn-small btn-detect" onclick="detectMedia()">🔍 Detectar</button>
-          <button class="btn-small" onclick="clearInput()">✕</button>
-        </div>
-
-        <!-- VISTA PREVIA -->
-        <div class="preview-box">
+        <div class="preview-box card">
           <div class="thumb-slot" id="thumbSlot">SIN MINIATURA</div>
           <div class="preview-meta">
-            <div class="meta-plat" id="metaPlat">PLATAFORMA ACTIVA: YOUTUBE</div>
-            <div class="meta-title" id="metaTitle">Pega un enlace o usa el botón 'Pegar' para detectar el video o canción automáticamente.</div>
-            <div class="meta-sub" id="metaSub">Autor: --   •   Duración: --   •   Estado: Listo</div>
+            <div class="meta-plat" id="metaPlat"><span id="metaPlatText">PLATAFORMA ACTIVA: YOUTUBE</span></div>
+            <div class="meta-title" id="metaTitle">Pega un enlace o pulsa "Pegar" para detectar el video o canción automáticamente.</div>
+            <div class="meta-sub" id="metaSub">Autor: -- • Duración: -- • Estado: Listo</div>
           </div>
         </div>
 
-        <!-- CALIDAD -->
-        <div class="quality-bar">
-          <span class="section-caption">CALIDAD / RESOLUCIÓN:</span>
-          <button class="qual-btn active" onclick="selectQuality('MAX (Mejor)', this)">MAX (Mejor)</button>
-          <button class="qual-btn" onclick="selectQuality('1080p FHD', this)">1080p FHD</button>
-          <button class="qual-btn" onclick="selectQuality('720p HD', this)">720p HD</button>
-          <button class="qual-btn" onclick="selectQuality('480p SD', this)">480p SD</button>
+        <div class="quality-bar card">
+          <div class="qual-row" id="videoQualRow">
+            <span class="section-caption">VIDEO:</span>
+            <button class="qual-btn active" data-vq="MAX">MAX</button>
+            <button class="qual-btn" data-vq="1080p">1080p</button>
+            <button class="qual-btn" data-vq="720p">720p</button>
+            <button class="qual-btn" data-vq="480p">480p</button>
+          </div>
+          <div class="qual-row" id="audioQualRow">
+            <span class="section-caption">AUDIO:</span>
+            <button class="qual-btn active" data-aq="320">320 kbps</button>
+            <button class="qual-btn" data-aq="256">256 kbps</button>
+            <button class="qual-btn" data-aq="128">128 kbps</button>
+          </div>
         </div>
 
-        <!-- BARRA DE PROGRESO -->
         <div class="progress-section">
           <div class="progress-labels">
             <span id="statusText">Motor listo (FFmpeg integrado activo)</span>
             <span class="progress-pct" id="progressPct">0%</span>
           </div>
-          <div class="progress-track">
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
             <div class="progress-fill" id="progressFill"></div>
           </div>
+          <div class="progress-extra"><span id="speedText"></span><span id="etaText"></span></div>
         </div>
 
-        <!-- BOTONES DE DESCARGA -->
-        <div class="action-dual">
-          <button class="btn-mp4" onclick="simulateDownload('MP4')">⬇ DESCARGAR MP4 (VIDEO)</button>
-          <button class="btn-mp3" onclick="simulateDownload('MP3')">🎵 DESCARGAR MP3 (AUDIO 320k)</button>
+        <div class="action-dual" id="actionDual">
+          <button class="btn-mp4" id="btnMp4">⬇ MP4 (VIDEO)</button>
+          <button class="btn-mp3" id="btnMp3">🎵 MP3 (AUDIO)</button>
+          <button class="btn-cancel" id="btnCancel">✕ CANCELAR DESCARGA</button>
         </div>
 
-        <button class="folder-btn" onclick="alert('En la versión .EXE de Windows puedes elegir cualquier carpeta de tu disco duro.')">📁 SELECCIONAR CARPETA DE GUARDADO</button>
-        <button class="folder-btn secondary" onclick="alert('Ruta predeterminada en Windows: C:\\Users\\pc\\Downloads')">📂 MOSTRAR CARPETA (C:\Users\pc\Downloads)</button>
-      </div>
+        <div class="folder-row">
+          <button class="folder-btn" id="btnFolder">📁 ELEGIR CARPETA</button>
+          <button class="folder-btn secondary" id="btnShowFolder">📂 Descargas</button>
+        </div>
+      </section>
 
-      <!-- COLUMNA DERECHA: HISTORIAL -->
-      <div class="right-col">
-        <div>
+      <section class="right-col card" aria-label="Historial">
+        <div style="display:flex;flex-direction:column;min-height:0;flex:1;">
           <div class="history-header">
             <span class="history-title">HISTORIAL DE DESCARGAS</span>
-            <span class="history-count" id="historyCount">Total: 0 archivos</span>
+            <span class="history-count" id="historyCount">Total: 0</span>
           </div>
-          <div class="table-head">
-            <span>Hora</span>
-            <span>Red</span>
-            <span>Tipo</span>
-            <span>Canción / Video Descargado</span>
-          </div>
+          <input type="search" class="history-search" id="historySearch" placeholder="🔎 Buscar en el historial...">
+          <div class="table-head"><span>Hora</span><span>Red</span><span>Tipo</span><span>Canción / Video</span></div>
           <div class="history-list" id="historyList"></div>
         </div>
-
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <div class="detail-box" id="detailBox">
-            Haz clic en cualquier elemento descargado para ver su miniatura, autor, hora exacta, calidad y ruta completa en disco.
-          </div>
+          <div class="detail-box" id="detailBox">Toca cualquier descarga para ver autor, hora, calidad y ruta en disco.</div>
           <div class="history-actions">
-            <button class="btn-play" onclick="alert('Descarga el .EXE oficial arriba para reproducir archivos locales directamente desde tu PC.')">▶ Reproducir Archivo</button>
-            <button class="btn-hist-sec" onclick="alert('Abre C:\\Users\\pc\\Downloads en tu equipo.')">📁 Ver en Carpeta</button>
-            <button class="btn-hist-sec" onclick="clearHistory()">🗑 Limpiar Lista</button>
+            <button class="btn-play" id="btnPlay">▶ Reproducir</button>
+            <button class="btn-hist-sec" id="btnDelete">✕ Quitar</button>
+            <button class="btn-hist-sec" id="btnClearHistory">🗑 Limpiar</button>
           </div>
         </div>
-      </div>
+      </section>
+
+      <section class="help-section card" id="helpSection" aria-label="Instrucciones">
+        <div class="help-head">
+          <div>
+            <h2>📖 INSTRUCCIONES DE USO</h2>
+            <p>Todo lo que necesitas para descargar videos y música con DescargaFácil Pro.</p>
+          </div>
+        </div>
+        <div class="steps">
+          <div class="step"><b>Copia el enlace</b>Abre el video o canción en YouTube, TikTok, Instagram, etc. y toca <em>Compartir → Copiar enlace</em>.</div>
+          <div class="step"><b>Pégalo</b>Pégalo en la barra de enlace o pulsa <strong>📋 Pegar</strong>. La plataforma se detecta sola.</div>
+          <div class="step"><b>Detecta</b>Pulsa <strong>🔍 Detectar</strong> (o Enter). Verás miniatura, autor y duración.</div>
+          <div class="step"><b>Elige la calidad</b>Video: MAX, 1080p, 720p o 480p. Audio: 320, 256 o 128 kbps.</div>
+          <div class="step"><b>Descarga</b>Pulsa <strong>MP4</strong> para video o <strong>MP3</strong> para audio. El archivo queda en tu historial.</div>
+        </div>
+        <div class="faq">
+          <details open>
+            <summary>💻 Cómo instalar el programa en Windows</summary>
+            <div class="ans"><ol>
+              <li>Pulsa el botón verde <strong>DESCARGAR .EXE</strong> de arriba.</li>
+              <li>Abre <code>descargafacil.exe</code> desde tu carpeta Descargas. No necesita instalación (es portátil).</li>
+              <li>Si sale <strong>“Windows protegió su PC”</strong> (SmartScreen), pulsa <strong>Más información → Ejecutar de todas formas</strong>. Aparece porque el programa es nuevo y no tiene firma digital paga.</li>
+              <li>Si tu antivirus lo bloquea, agrégalo como excepción solo si lo descargaste del enlace oficial de GitHub.</li>
+              <li>FFmpeg ya viene integrado: no tienes que instalar nada más.</li>
+            </ol></div>
+          </details>
+          <details>
+            <summary>📱 ¿Funciona en celular?</summary>
+            <div class="ans">Esta página se ve y se usa en celular como demo. Las descargas reales las hace el programa <strong>.exe para Windows</strong>. En el celular usa las pestañas de abajo: <strong>Descargar</strong>, <strong>Historial</strong> y <strong>Ayuda</strong>.</div>
+          </details>
+          <details>
+            <summary>🌐 Plataformas y formatos</summary>
+            <div class="ans">
+              <table class="formats">
+                <tr><th>Plataforma</th><th>MP4</th><th>MP3</th></tr>
+                <tr><td>YouTube, Facebook, Instagram, TikTok, X, Snapchat, Pinterest</td><td>✔</td><td>✔</td></tr>
+                <tr><td>Spotify, SoundCloud</td><td>—</td><td>✔</td></tr>
+              </table>
+            </div>
+          </details>
+          <details>
+            <summary>🎚️ ¿Qué calidad elijo?</summary>
+            <div class="ans"><ul>
+              <li><strong>MAX</strong>: la mejor disponible (puede ser 4K y pesar mucho).</li>
+              <li><strong>1080p</strong>: alta calidad, ideal para PC o TV.</li>
+              <li><strong>720p / 480p</strong>: archivos más livianos para celular.</li>
+              <li><strong>MP3 320 kbps</strong>: máxima calidad de audio; 128 kbps ocupa menos espacio.</li>
+            </ul></div>
+          </details>
+          <details>
+            <summary>📂 ¿Dónde se guardan mis archivos?</summary>
+            <div class="ans">Por defecto en <code>C:\Users\TuUsuario\Downloads</code>. En el programa puedes cambiarla con <strong>📁 Elegir carpeta</strong>. El historial guarda la ruta exacta de cada archivo.</div>
+          </details>
+          <details>
+            <summary>🛠️ Problemas comunes</summary>
+            <div class="ans"><ul>
+              <li><strong>“Enlace no válido”</strong>: copia el enlace completo, empezando con <code>https://</code>.</li>
+              <li><strong>Video privado o con edad restringida</strong>: no se puede descargar sin acceso.</li>
+              <li><strong>Descarga lenta</strong>: baja la calidad o revisa tu conexión.</li>
+              <li><strong>El .exe no abre</strong>: clic derecho → Propiedades → marca <em>Desbloquear</em> → Aceptar.</li>
+            </ul></div>
+          </details>
+          <details>
+            <summary>⌨️ Atajos</summary>
+            <div class="ans"><ul>
+              <li><kbd>Enter</kbd> en la barra de enlace: detectar.</li>
+              <li>Pegar un enlace con <kbd>Ctrl</kbd>+<kbd>V</kbd> lo detecta automáticamente.</li>
+              <li>El tema elegido y el historial se guardan en tu navegador.</li>
+            </ul></div>
+          </details>
+          <details>
+            <summary>ℹ️ Sobre esta demo</summary>
+            <div class="ans">Esta página es una vista previa: los títulos que aparecen son <strong>datos de ejemplo</strong> y no se guarda ningún archivo en tu equipo. Para descargar de verdad usa el programa para Windows.</div>
+          </details>
+        </div>
+        <div class="legal">⚖️ Descarga solo contenido propio, libre o con permiso del autor. Respeta los derechos de autor y los términos de uso de cada plataforma.</div>
+      </section>
     </div>
 
     <div class="app-footer">
-      CREATED BY: VYNTIX TECHNOLOGY 2026 COPYRIGHT  |  AVISO WINDOWS SMARTSCREEN: PULSAR "MÁS INFORMACIÓN" → "EJECUTAR DE TODAS FORMAS"
+      CREATED BY: VYNTIX TECHNOLOGY 2026<br>
+      AVISO WINDOWS SMARTSCREEN: PULSAR "MÁS INFORMACIÓN" → "EJECUTAR DE TODAS FORMAS"
     </div>
   </div>
 
-  <script>
-    let currentPlatform = 'YouTube';
-    let currentQuality = 'MAX (Mejor)';
-    let detectedMedia = null;
-    let historyItems = [];
-    let isDownloading = false;
+  <nav class="bottom-nav" aria-label="Secciones">
+    <button class="nav-btn active" data-tab="download"><span class="ico">⬇</span>Descargar</button>
+    <button class="nav-btn" data-tab="history"><span class="ico">🕘</span>Historial<span class="nav-badge" id="navBadge">0</span></button>
+    <button class="nav-btn" data-tab="help"><span class="ico">📖</span>Ayuda</button>
+  </nav>
 
-    const sampleLibrary = {
-      'YouTube': { url: 'https://www.youtube.com/watch?v=vyntix-pro-4k', title: 'Cyberpunk Synthwave Mix 2026 (4K 60FPS)', author: 'Vyntix Sound Lab', duration: '04:18' },
-      'Facebook': { url: 'https://www.facebook.com/watch/?v=98234123', title: 'Documental Tecnología e IA en Latinoamérica', author: 'Tech Latam', duration: '06:42' },
-      'Instagram': { url: 'https://www.instagram.com/reel/C9xVyntix/', title: 'Reel Setup Minimalista & Programación', author: '@vyntix.tech', duration: '00:45' },
-      'TikTok': { url: 'https://www.tiktok.com/@vyntix/video/741298', title: 'Automatización en Python en 30 segundos', author: '@vyntix_dev', duration: '00:32' },
-      'X (Twitter)': { url: 'https://x.com/vyntix/status/18923412', title: 'Lanzamiento oficial DescargaFácil Pro v3.0', author: '@VyntixTech', duration: '01:15' },
-      'Snapchat': { url: 'https://www.snapchat.com/spotlight/W7_edl', title: 'Spotlight Clip Urbano HD', author: 'Creator_PE', duration: '00:28' },
-      'Spotify': { url: 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT', title: 'Midnight Code — Master Audio 320kbps', author: 'Vyntix Beats', duration: '03:24' },
-      'Pinterest': { url: 'https://www.pinterest.com/pin/84921034/', title: 'UI Dark Mode Motion Inspiration', author: 'DesignStudio', duration: '00:19' },
-      'SoundCloud': { url: 'https://soundcloud.com/vyntix/matrix-engine', title: 'Matrix Engine (Original Mix)', author: 'Vyntix Audio', duration: '05:02' }
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    const PLATFORMS = [
+      { id: 'YouTube',    icon: '▶', color: '#ff0033', text: '#fff', domains: ['youtube.com', 'youtu.be', 'music.youtube.com'] },
+      { id: 'Facebook',   icon: 'f', color: '#1877f2', text: '#fff', domains: ['facebook.com', 'fb.watch', 'fb.com'] },
+      { id: 'Instagram',  icon: '◎', color: '#e1306c', text: '#fff', domains: ['instagram.com', 'instagr.am'] },
+      { id: 'TikTok',     icon: '♪', color: '#111111', text: '#fff', iconStyle: 'color:#25f4ee;border:1px solid #333', domains: ['tiktok.com', 'vm.tiktok.com'] },
+      { id: 'X (Twitter)',icon: '𝕏', color: '#000000', text: '#fff', iconStyle: 'border:1px solid #444', domains: ['x.com', 'twitter.com', 't.co'] },
+      { id: 'Snapchat',   icon: '👻', color: '#fffc00', text: '#000', domains: ['snapchat.com'] },
+      { id: 'Spotify',    icon: '●', color: '#1db954', text: '#000', domains: ['spotify.com', 'spotify.link'], audioOnly: true },
+      { id: 'Pinterest',  icon: 'P', color: '#e60023', text: '#fff', domains: ['pinterest.com', 'pin.it'] },
+      { id: 'SoundCloud', icon: '☁', color: '#ff5500', text: '#fff', domains: ['soundcloud.com', 'on.soundcloud.com'], audioOnly: true }
+    ];
+    const PLAT = Object.fromEntries(PLATFORMS.map(p => [p.id, p]));
+
+    const SAMPLES = {
+      'YouTube':     { url: 'https://www.youtube.com/watch?v=vyntix-pro-4k', title: 'Cyberpunk Synthwave Mix 2026 (4K 60FPS)', author: 'Vyntix Sound Lab', duration: '04:18', sizeMB: 186 },
+      'Facebook':    { url: 'https://www.facebook.com/watch/?v=98234123', title: 'Documental Tecnología e IA en Latinoamérica', author: 'Tech Latam', duration: '06:42', sizeMB: 142 },
+      'Instagram':   { url: 'https://www.instagram.com/reel/C9xVyntix/', title: 'Reel Setup Minimalista & Programación', author: '@vyntix.tech', duration: '00:45', sizeMB: 18 },
+      'TikTok':      { url: 'https://www.tiktok.com/@vyntix/video/741298', title: 'Automatización en Python en 30 segundos', author: '@vyntix_dev', duration: '00:32', sizeMB: 12 },
+      'X (Twitter)': { url: 'https://x.com/vyntix/status/18923412', title: 'Lanzamiento oficial DescargaFácil Pro v3.0', author: '@VyntixTech', duration: '01:15', sizeMB: 27 },
+      'Snapchat':    { url: 'https://www.snapchat.com/spotlight/W7_edl', title: 'Spotlight Clip Urbano HD', author: 'Creator_PE', duration: '00:28', sizeMB: 10 },
+      'Spotify':     { url: 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT', title: 'Midnight Code — Master Audio', author: 'Vyntix Beats', duration: '03:24', sizeMB: 8 },
+      'Pinterest':   { url: 'https://www.pinterest.com/pin/84921034/', title: 'UI Dark Mode Motion Inspiration', author: 'DesignStudio', duration: '00:19', sizeMB: 7 },
+      'SoundCloud':  { url: 'https://soundcloud.com/vyntix/matrix-engine', title: 'Matrix Engine (Original Mix)', author: 'Vyntix Audio', duration: '05:02', sizeMB: 12 }
     };
 
-    function setTheme(theme, btn) {
+    const STORE_THEME = 'df_theme', STORE_HIST = 'df_history';
+    const DOWNLOAD_DIR = 'C:\\Users\\pc\\Downloads';
+
+    let currentPlatform = 'YouTube';
+    let videoQuality = 'MAX';
+    let audioQuality = '320';
+    let detectedMedia = null;
+    let historyItems = [];
+    let selectedId = null;
+    let dlTimer = null;
+
+    const $ = id => document.getElementById(id);
+
+    const store = {
+      get(k, def) { try { const v = localStorage.getItem(k); return v === null ? def : JSON.parse(v); } catch (e) { return def; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    };
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function toast(msg, type) {
+      const wrap = $('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast' + (type ? ' ' + type : '');
+      el.textContent = msg;
+      wrap.appendChild(el);
+      while (wrap.children.length > 3) wrap.firstChild.remove();
+      setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, 3200);
+    }
+
+    function platformFromUrl(raw) {
+      let host;
+      try {
+        const u = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw);
+        host = u.hostname.toLowerCase().replace(/^www\.|^m\.|^mobile\./, '');
+      } catch (e) { return { valid: false }; }
+      if (!host.includes('.')) return { valid: false };
+      for (const p of PLATFORMS) {
+        if (p.domains.some(d => host === d || host.endsWith('.' + d))) return { valid: true, platform: p.id };
+      }
+      return { valid: true, platform: null };
+    }
+
+    /* LOGO: si no carga, prueba otras rutas y luego muestra una "V" */
+    document.querySelectorAll('img.logo-img').forEach(img => {
+      const swap = () => {
+        const list = (img.dataset.fallback || '').split('|').filter(Boolean);
+        const i = parseInt(img.dataset.idx || '0', 10);
+        if (i < list.length) { img.dataset.idx = i + 1; img.src = list[i]; return; }
+        const span = document.createElement('span');
+        span.className = 'logo-fallback';
+        span.textContent = 'V';
+        span.setAttribute('aria-hidden', 'true');
+        img.replaceWith(span);
+      };
+      img.addEventListener('error', swap);
+      if (img.complete && img.naturalWidth === 0) swap();
+    });
+
+    /* TEMAS */
+    const THEME_COLORS = { termux: '#0b0e14', cyberpunk: '#0d0618', oled: '#000000', crimson: '#120709', light: '#eef2f6' };
+    function setTheme(theme) {
+      if (!THEME_COLORS[theme]) theme = 'termux';
       document.body.setAttribute('data-theme', theme);
-      document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      document.querySelectorAll('[data-theme-btn]').forEach(b => b.classList.toggle('active', b.dataset.themeBtn === theme));
+      document.querySelector('meta[name="theme-color"]').setAttribute('content', THEME_COLORS[theme]);
+      store.set(STORE_THEME, theme);
+    }
+    document.querySelectorAll('[data-theme-btn]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeBtn)));
+
+    /* PLATAFORMAS */
+    const grid = $('platformsGrid');
+    PLATFORMS.forEach(p => {
+      const b = document.createElement('button');
+      b.className = 'plat-btn';
+      b.dataset.plat = p.id;
+      b.style.setProperty('--pc', p.color);
+      b.style.setProperty('--pc-text', p.text);
+      b.innerHTML = `<span class="plat-icon" style="background:${p.color};color:${p.text};${p.iconStyle || ''}">${p.icon}</span>${esc(p.id)}`;
+      b.addEventListener('click', () => { selectPlatform(p.id); if (detectedMedia && detectedMedia.platform !== p.id) resetPreview(); });
+      grid.appendChild(b);
+    });
+
+    function selectPlatform(id) {
+      currentPlatform = id;
+      grid.querySelectorAll('.plat-btn').forEach(b => {
+        const on = b.dataset.plat === id;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on);
+        if (on && window.matchMedia('(max-width: 680px)').matches) {
+          b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
+      $('metaPlatText').textContent = 'PLATAFORMA ACTIVA: ' + id.toUpperCase();
+      const audioOnly = !!PLAT[id].audioOnly;
+      $('btnMp4').disabled = audioOnly;
+      $('btnMp4').title = audioOnly ? id + ' solo ofrece audio' : '';
+      $('videoQualRow').style.opacity = audioOnly ? '.45' : '';
     }
 
-    function selectPlatform(plat, btn) {
-      currentPlatform = plat;
-      document.querySelectorAll('.plat-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById('metaPlat').textContent = 'PLATAFORMA ACTIVA: ' + plat.toUpperCase();
+    /* CALIDAD */
+    document.querySelectorAll('[data-vq]').forEach(b => b.addEventListener('click', () => {
+      videoQuality = b.dataset.vq;
+      document.querySelectorAll('[data-vq]').forEach(x => x.classList.toggle('active', x === b));
+    }));
+    document.querySelectorAll('[data-aq]').forEach(b => b.addEventListener('click', () => {
+      audioQuality = b.dataset.aq;
+      document.querySelectorAll('[data-aq]').forEach(x => x.classList.toggle('active', x === b));
+    }));
+
+    /* URL / DETECCIÓN */
+    function flashError(msg) {
+      const bar = $('urlBar');
+      bar.classList.remove('error'); void bar.offsetWidth; bar.classList.add('error');
+      setTimeout(() => bar.classList.remove('error'), 1200);
+      toast(msg, 'err');
     }
 
-    function selectQuality(qual, btn) {
-      currentQuality = qual;
-      document.querySelectorAll('.qual-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+    function resetPreview() {
+      detectedMedia = null;
+      const thumb = $('thumbSlot');
+      thumb.className = 'thumb-slot';
+      thumb.style.background = '';
+      thumb.textContent = 'SIN MINIATURA';
+      $('metaTitle').textContent = 'Pega un enlace o pulsa "Pegar" para detectar el video o canción automáticamente.';
+      $('metaSub').textContent = 'Autor: -- • Duración: -- • Estado: Listo';
+      const chip = document.querySelector('#metaPlat .demo-chip');
+      if (chip) chip.remove();
     }
 
-    function pasteDemoUrl() {
-      const sample = sampleLibrary[currentPlatform];
-      document.getElementById('urlInput').value = sample.url;
-      detectMedia();
+    function showMedia(platId, url) {
+      const info = SAMPLES[platId];
+      const p = PLAT[platId];
+      detectedMedia = { ...info, url, platform: platId };
+      const thumb = $('thumbSlot');
+      thumb.className = 'thumb-slot has-media';
+      thumb.style.background = `linear-gradient(135deg, ${p.color}, #0f172a 85%)`;
+      thumb.innerHTML = `<div class="thumb-play">${p.audioOnly ? '♫' : '▶'}</div><strong>${esc(platId.toUpperCase())}</strong><span class="thumb-dur">${esc(info.duration)}</span>`;
+      $('metaTitle').textContent = info.title;
+      $('metaSub').textContent = `Autor: ${info.author} • Duración: ${info.duration} • ~${info.sizeMB} MB • Listo`;
+      if (!document.querySelector('#metaPlat .demo-chip')) {
+        const chip = document.createElement('span');
+        chip.className = 'demo-chip';
+        chip.textContent = 'DATOS DE EJEMPLO';
+        $('metaPlat').appendChild(chip);
+      }
+      $('statusText').textContent = 'Enlace verificado — listo para procesar con FFmpeg';
     }
 
     function detectMedia() {
-      const input = document.getElementById('urlInput').value.trim();
-      if (!input) {
-        pasteDemoUrl();
-        return;
-      }
-      const lower = input.toLowerCase();
-      for (const plat of Object.keys(sampleLibrary)) {
-        const key = plat.toLowerCase().split(' ')[0];
-        if (lower.includes(key) || (plat === 'X (Twitter)' && (lower.includes('x.com') || lower.includes('twitter.com')))) {
-          const btn = Array.from(document.querySelectorAll('.plat-btn')).find(b => b.dataset.plat === plat);
-          if (btn) selectPlatform(plat, btn);
-          break;
+      const input = $('urlInput').value.trim();
+      if (!input) { pasteDemoUrl(); return true; }
+      const r = platformFromUrl(input);
+      if (!r.valid) { flashError('Ese texto no parece un enlace válido.'); return false; }
+      if (!r.platform) { flashError('Plataforma no soportada. Usa una de las 9 de la lista.'); return false; }
+      selectPlatform(r.platform);
+      showMedia(r.platform, input);
+      return true;
+    }
+
+    function pasteDemoUrl() {
+      $('urlInput').value = SAMPLES[currentPlatform].url;
+      detectMedia();
+    }
+
+    async function pasteFromClipboard() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const text = (await navigator.clipboard.readText()).trim();
+          if (text && platformFromUrl(text).platform) {
+            $('urlInput').value = text;
+            detectMedia();
+            toast('Enlace pegado desde el portapapeles', 'ok');
+            return;
+          }
         }
-      }
-      const info = sampleLibrary[currentPlatform];
-      detectedMedia = { ...info, platform: currentPlatform };
-      const thumb = document.getElementById('thumbSlot');
-      thumb.classList.add('has-media');
-      thumb.innerHTML = `<strong>[${currentPlatform.toUpperCase()}]</strong><span>MINIATURA DETECTADA</span>`;
-      document.getElementById('metaTitle').textContent = info.title;
-      document.getElementById('metaSub').textContent = `Autor: ${info.author}  •  Duración: ${info.duration}  •  Estado: Listo para descargar`;
-      document.getElementById('statusText').textContent = 'Enlace verificado — Listo para procesar con FFmpeg';
+      } catch (e) {}
+      pasteDemoUrl();
+      toast('Se usó un enlace de ejemplo de ' + currentPlatform);
     }
 
-    function clearInput() {
-      document.getElementById('urlInput').value = '';
-      detectedMedia = null;
-      const thumb = document.getElementById('thumbSlot');
-      thumb.classList.remove('has-media');
-      thumb.textContent = 'SIN MINIATURA';
-      document.getElementById('metaTitle').textContent = "Pega un enlace o usa el botón 'Pegar' para detectar el video o canción automáticamente.";
-      document.getElementById('metaSub').textContent = 'Autor: --  •  Duración: --  •  Estado: Listo';
-      document.getElementById('progressFill').style.width = '0%';
-      document.getElementById('progressPct').textContent = '0%';
+    $('btnPaste').addEventListener('click', pasteFromClipboard);
+    $('btnDetect').addEventListener('click', detectMedia);
+    $('btnClear').addEventListener('click', () => { if (dlTimer) return; $('urlInput').value = ''; resetPreview(); setProgress(0); $('statusText').textContent = 'Motor listo (FFmpeg integrado activo)'; $('urlInput').focus(); });
+    $('urlInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); detectMedia(); $('urlInput').blur(); } });
+    $('urlInput').addEventListener('paste', () => setTimeout(() => { if ($('urlInput').value.trim()) detectMedia(); }, 0));
+
+    /* DESCARGA (SIMULADA) */
+    function setProgress(pct) {
+      $('progressFill').style.width = pct + '%';
+      $('progressPct').textContent = Math.floor(pct) + '%';
+      $('progressTrack').setAttribute('aria-valuenow', Math.floor(pct));
+      if (pct === 0) { $('speedText').textContent = ''; $('etaText').textContent = ''; }
     }
 
-    function simulateDownload(type) {
-      if (isDownloading) return;
-      if (!detectedMedia) detectMedia();
-      isDownloading = true;
+    function setDownloading(on) {
+      $('actionDual').classList.toggle('downloading', on);
+      $('btnDetect').disabled = on;
+      $('btnPaste').disabled = on;
+      $('btnClear').disabled = on;
+      grid.querySelectorAll('.plat-btn').forEach(b => b.disabled = on);
+    }
+
+    function startDownload(type) {
+      if (dlTimer) return;
+      if (!detectedMedia && !detectMedia()) return;
+      if (type === 'MP4' && PLAT[detectedMedia.platform].audioOnly) { toast(detectedMedia.platform + ' solo permite audio (MP3).', 'err'); return; }
+
+      const media = detectedMedia;
+      const qual = type === 'MP3' ? audioQuality + ' kbps' : videoQuality;
+      const total = type === 'MP3' ? Math.max(3, Math.round(parseInt(audioQuality, 10) * parseInt(media.duration, 10) * 60 / 8000 + 3)) : media.sizeMB;
       let pct = 0;
-      const fill = document.getElementById('progressFill');
-      const pctLabel = document.getElementById('progressPct');
-      const status = document.getElementById('statusText');
+      setDownloading(true);
+      setProgress(0);
 
-      const timer = setInterval(() => {
-        pct += 10;
-        fill.style.width = pct + '%';
-        pctLabel.textContent = pct + '%';
-        if (pct < 70) {
-          status.textContent = `Descargando flujo desde ${detectedMedia.platform} (${currentQuality})...`;
+      dlTimer = setInterval(() => {
+        pct = Math.min(100, pct + 2 + Math.random() * 6);
+        setProgress(pct);
+        const speed = (2.5 + Math.random() * 6).toFixed(1);
+        const remainMB = total * (1 - pct / 100);
+        if (pct < 75) {
+          $('statusText').textContent = `Descargando de ${media.platform} (${qual})...`;
+          $('speedText').textContent = `${(total * pct / 100).toFixed(1)} / ${total} MB • ${speed} MB/s`;
+          $('etaText').textContent = 'ETA ' + Math.max(1, Math.round(remainMB / speed)) + ' s';
         } else if (pct < 100) {
-          status.textContent = `Procesando y muxing con FFmpeg integrado (${type})...`;
+          $('statusText').textContent = `Procesando con FFmpeg (${type})...`;
+          $('speedText').textContent = type === 'MP3' ? 'Convirtiendo a MP3' : 'Uniendo audio + video';
+          $('etaText').textContent = '';
         } else {
-          clearInterval(timer);
-          isDownloading = false;
-          status.textContent = `¡Completado! Guardado en C:\\Users\\pc\\Downloads (${type})`;
-          addHistory(type);
+          clearInterval(dlTimer); dlTimer = null;
+          setDownloading(false);
+          $('statusText').textContent = `¡Completado! (${type}) — demo`;
+          $('speedText').textContent = `${total} MB`;
+          $('etaText').textContent = '✓';
+          addHistory(media, type, qual);
+          toast(`✓ "${media.title}" agregado al historial (${type})`, 'ok');
+          if (navigator.vibrate) { try { navigator.vibrate(40); } catch (e) {} }
         }
-      }, 110);
+      }, 140);
     }
 
-    function addHistory(type) {
+    function cancelDownload() {
+      if (!dlTimer) return;
+      clearInterval(dlTimer); dlTimer = null;
+      setDownloading(false);
+      setProgress(0);
+      $('statusText').textContent = 'Descarga cancelada';
+      toast('Descarga cancelada', 'err');
+    }
+
+    $('btnMp4').addEventListener('click', () => startDownload('MP4'));
+    $('btnMp3').addEventListener('click', () => startDownload('MP3'));
+    $('btnCancel').addEventListener('click', cancelDownload);
+    $('btnFolder').addEventListener('click', () => toast('En la versión .EXE de Windows puedes elegir cualquier carpeta de tu disco.'));
+    $('btnShowFolder').addEventListener('click', () => toast('Carpeta predeterminada en Windows: ' + DOWNLOAD_DIR));
+
+    /* HISTORIAL */
+    function safeName(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9 ()\-]/g, '').replace(/\s+/g, ' ').trim() || 'archivo'; }
+
+    function addHistory(media, type, qual) {
       const now = new Date();
-      const timeStr = now.toTimeString().slice(0, 5);
-      const item = {
-        time: timeStr,
-        platform: detectedMedia.platform,
-        type: type,
-        title: detectedMedia.title,
-        author: detectedMedia.author,
-        quality: type === 'MP3' ? '320 kbps' : currentQuality,
-        path: `C:\\Users\\pc\\Downloads\\${detectedMedia.title.replace(/[^a-zA-Z0-9 ]/g, '').trim()}.${type.toLowerCase()}`
-      };
-      historyItems.unshift(item);
+      historyItems.unshift({
+        id: now.getTime() + '_' + Math.random().toString(36).slice(2, 7),
+        time: now.toTimeString().slice(0, 5),
+        date: now.toLocaleDateString('es'),
+        platform: media.platform,
+        type, quality: qual,
+        title: media.title,
+        author: media.author,
+        path: `${DOWNLOAD_DIR}\\${safeName(media.title)}.${type.toLowerCase()}`
+      });
+      historyItems = historyItems.slice(0, 100);
+      store.set(STORE_HIST, historyItems);
       renderHistory();
     }
 
     function renderHistory() {
-      const list = document.getElementById('historyList');
-      document.getElementById('historyCount').textContent = `Total: ${historyItems.length} archivos`;
+      const list = $('historyList');
+      const q = $('historySearch').value.trim().toLowerCase();
+      const items = q ? historyItems.filter(i => (i.title + ' ' + i.platform + ' ' + i.author + ' ' + i.type).toLowerCase().includes(q)) : historyItems;
+
+      $('historyCount').textContent = `Total: ${historyItems.length} ${historyItems.length === 1 ? 'archivo' : 'archivos'}`;
+      const badge = $('navBadge');
+      badge.textContent = historyItems.length;
+      badge.classList.toggle('show', historyItems.length > 0);
+
       list.innerHTML = '';
-      historyItems.forEach((item, idx) => {
-        const row = document.createElement('div');
-        row.className = 'history-row';
+      if (!items.length) {
+        list.innerHTML = `<div class="empty-state"><div class="big">${q ? '🔎' : '📭'}</div>${q ? 'Sin resultados para esa búsqueda.' : 'Aún no hay descargas.<br>Pega un enlace y pulsa MP4 o MP3.'}</div>`;
+        return;
+      }
+      const frag = document.createDocumentFragment();
+      items.forEach(item => {
+        const p = PLAT[item.platform] || { color: '#888' };
+        const row = document.createElement('button');
+        row.className = 'history-row' + (item.id === selectedId ? ' selected' : '');
         row.innerHTML = `
-          <span>${item.time}</span>
-          <span>${item.platform}</span>
-          <span class="tag-type">${item.type}</span>
-          <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.title}</span>
-        `;
-        row.onclick = () => {
-          document.querySelectorAll('.history-row').forEach(r => r.classList.remove('selected'));
-          row.classList.add('selected');
-          document.getElementById('detailBox').innerHTML = `
-            <div>
-              <strong style="color:var(--text-main);">${item.title}</strong><br>
-              Plataforma: <strong>${item.platform}</strong> | Autor: ${item.author} | Formato: <strong>${item.type} (${item.quality})</strong> | Hora: ${item.time}<br>
-              Ruta en disco: <code style="color:var(--accent-green);">${item.path}</code>
-            </div>
-          `;
-        };
-        list.appendChild(row);
+          <span class="mono">${esc(item.time)}</span>
+          <span class="h-plat"><span class="h-dot" style="background:${p.color}"></span>${esc(item.platform)}</span>
+          <span class="tag-type ${item.type === 'MP4' ? 'mp4' : ''}">${esc(item.type)}</span>
+          <span class="h-title">${esc(item.title)}</span>`;
+        row.addEventListener('click', () => selectItem(item.id));
+        frag.appendChild(row);
       });
+      list.appendChild(frag);
     }
 
-    function clearHistory() {
-      historyItems = [];
+    function selectItem(id) {
+      selectedId = id;
+      const item = historyItems.find(i => i.id === id);
       renderHistory();
-      document.getElementById('detailBox').textContent = 'Haz clic en cualquier elemento descargado para ver su miniatura, autor, hora exacta, calidad y ruta completa en disco.';
+      if (!item) { resetDetail(); return; }
+      $('detailBox').innerHTML = `<div>
+        <strong class="t">${esc(item.title)}</strong><br>
+        ${esc(item.platform)} • ${esc(item.author)} • <strong>${esc(item.type)} (${esc(item.quality)})</strong> • ${esc(item.date || '')} ${esc(item.time)}<br>
+        <code>${esc(item.path)}</code></div>`;
     }
+
+    function resetDetail() {
+      selectedId = null;
+      $('detailBox').textContent = 'Toca cualquier descarga para ver autor, hora, calidad y ruta en disco.';
+    }
+
+    $('historySearch').addEventListener('input', renderHistory);
+    $('btnPlay').addEventListener('click', () => {
+      if (!selectedId) { toast('Primero selecciona un archivo del historial.'); return; }
+      toast('Descarga el .EXE para reproducir archivos directamente desde tu PC.');
+    });
+    $('btnDelete').addEventListener('click', () => {
+      if (!selectedId) { toast('Selecciona un elemento para quitarlo.'); return; }
+      historyItems = historyItems.filter(i => i.id !== selectedId);
+      store.set(STORE_HIST, historyItems);
+      resetDetail(); renderHistory();
+      toast('Elemento quitado del historial');
+    });
+    $('btnClearHistory').addEventListener('click', () => {
+      if (!historyItems.length) { toast('El historial ya está vacío.'); return; }
+      const btn = $('btnClearHistory');
+      if (btn.dataset.confirm !== '1') {
+        btn.dataset.confirm = '1'; btn.textContent = '¿Seguro?';
+        setTimeout(() => { btn.dataset.confirm = ''; btn.textContent = '🗑 Limpiar'; }, 2500);
+        return;
+      }
+      btn.dataset.confirm = ''; btn.textContent = '🗑 Limpiar';
+      historyItems = [];
+      store.set(STORE_HIST, historyItems);
+      resetDetail(); renderHistory();
+      toast('Historial limpiado', 'ok');
+    });
+
+    /* PESTAÑAS (MÓVIL) */
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => {
+      $('mainGrid').dataset.tab = b.dataset.tab;
+      document.querySelectorAll('.nav-btn').forEach(x => x.classList.toggle('active', x === b));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }));
+
+    $('btnHelpTop').addEventListener('click', () => $('helpSection').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+
+    /* INICIO */
+    setTheme(store.get(STORE_THEME, 'termux'));
+    const saved = store.get(STORE_HIST, []);
+    historyItems = Array.isArray(saved) ? saved.filter(i => i && i.id && i.title) : [];
+    selectPlatform('YouTube');
+    renderHistory();
+  })();
   </script>
 </body>
 </html>
