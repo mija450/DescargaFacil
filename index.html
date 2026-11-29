@@ -513,6 +513,8 @@
     .save-path { font-family: 'Consolas', monospace; font-size: 12px; color: var(--accent-green); background: var(--bg-input); border-radius: 6px; padding: 8px 10px; overflow-wrap: anywhere; margin-top: 6px; }
     .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .modal-actions .btn-real-exe { grid-column: 1 / -1; padding: 13px; }
+    .error-box { background: color-mix(in srgb, var(--danger) 14%, var(--bg-card)); color: var(--text-main); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; line-height: 1.5; border-left: 4px solid var(--danger); }
+    .error-box[hidden] { display: none; }
     .conn { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
     .conn.on { background: rgba(0,230,118,.16); color: #00e676; }
     .conn.off { background: rgba(255,255,255,.08); color: #cbd5e1; }
@@ -620,6 +622,7 @@
             <div class="progress-fill" id="progressFill"></div>
           </div>
           <div class="progress-extra"><span id="speedText"></span><span id="etaText"></span></div>
+          <div class="error-box" id="errorBox" role="alert" hidden></div>
         </div>
 
         <div class="action-dual" id="actionDual">
@@ -835,7 +838,7 @@
       el.textContent = msg;
       wrap.appendChild(el);
       while (wrap.children.length > 3) wrap.firstChild.remove();
-      setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, 3200);
+      setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, type === 'err' ? 7000 : 3200);
     }
 
     function platformFromUrl(raw) {
@@ -983,6 +986,7 @@
     async function showMedia(platId, url) {
       const p = PLAT[platId];
       const seq = ++detectSeq;
+      if (typeof warmCloud === 'function') warmCloud();
       const clean = cleanUrl(url);
       const ytId = platId === 'YouTube' ? youtubeId(clean) : null;
       const quickThumb = ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : '';
@@ -1103,7 +1107,14 @@
     let lastType = 'MP3';
     const isMobile = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
+    function showError(msg) {
+      const box = $('errorBox');
+      box.textContent = '⚠ ' + msg;
+      box.hidden = false;
+    }
+
     function showProgress(pct, extraLeft, extraRight) {
+      $('errorBox').hidden = true;
       $('progressFill').style.width = pct + '%';
       $('progressTrack').setAttribute('aria-valuenow', pct);
       $('speedText').textContent = extraLeft || '';
@@ -1134,6 +1145,28 @@
       } finally { clearTimeout(t); }
     }
 
+    // Despierta el servidor en segundo plano apenas abres la página o pegas un enlace,
+    // así cuando pulses MP3/MP4 ya está listo.
+    let lastWarm = 0, cloudAwake = false;
+    function warmCloud() {
+      if (Date.now() - lastWarm < 60000) return;
+      lastWarm = Date.now();
+      cloudFetch('/ping', undefined, 90000).then(() => { cloudAwake = true; }).catch(() => { cloudAwake = false; });
+    }
+
+    async function wakeCloud() {
+      const start = Date.now();
+      while (Date.now() - start < 100000) {
+        try { await cloudFetch('/ping', undefined, 10000); cloudAwake = true; return; }
+        catch (e) {
+          const secs = Math.round((Date.now() - start) / 1000);
+          setStatus(`Encendiendo el servidor… ${secs} s (solo pasa si nadie lo usó en un rato)`, '☁️', true);
+          await new Promise(r => setTimeout(r, 1500));
+        }
+      }
+      throw new Error('El servidor no despertó');
+    }
+
     function triggerBrowserDownload(url) {
       const a = document.createElement('a');
       a.href = url;
@@ -1145,12 +1178,7 @@
 
     async function cloudDownload(media, type, qual) {
       setStatus('Conectando con el servidor…', '☁️', true);
-      try { await cloudFetch('/ping', undefined, 8000); }
-      catch (e) {
-        // El plan gratis "duerme" el servidor: la primera vez tarda en despertar
-        setStatus('Despertando el servidor (la primera vez puede tardar hasta 1 minuto)…', '☁️', true);
-        await cloudFetch('/ping', undefined, 75000);
-      }
+      await wakeCloud();
       const { id } = await cloudFetch('/descargar', {
         url: media.url, formato: type.toLowerCase(), calidad_video: videoQuality, calidad_audio: audioQuality
       });
@@ -1223,9 +1251,11 @@
         showProgress(0);
         if (e.server) {
           setStatus('No se pudo descargar', '✖');
+          showError(e.message);
           toast(e.message, 'err');
         } else if (e.status === 429) {
           setStatus('Límite alcanzado', '⏳');
+          showError(e.message);
           toast(e.message, 'err');
         } else {
           setStatus(usedLocal ? 'Se perdió la conexión con DescargaFácil' : 'El servidor no responde', '⚠');
@@ -1277,6 +1307,8 @@
     function savePath(title, type) { return `${DOWNLOAD_DIR}\\${safeName(title)}.${type.toLowerCase()}`; }
 
     checkApp();
+    warmCloud();
+    $('urlInput').addEventListener('focus', warmCloud);
     setInterval(() => { if (!downloading && !document.hidden) checkApp(); }, 5000);
 
     /* HISTORIAL */
