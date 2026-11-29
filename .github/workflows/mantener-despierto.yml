@@ -2,8 +2,8 @@ name: Mantener servidor despierto
 
 on:
   schedule:
-    - cron: "*/10 * * * *"   # cada 10 minutos
-  workflow_dispatch:          # botón para ejecutarlo a mano
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
 
 jobs:
   ping:
