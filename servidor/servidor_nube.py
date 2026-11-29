@@ -52,6 +52,26 @@ DOMINIOS_PERMITIDOS = {
     "SoundCloud": ["soundcloud.com"],
 }
 
+# Cookies opcionales (ver instrucciones): reducen mucho los bloqueos de YouTube.
+COOKIES_ORIGEN = os.environ.get("COOKIES_FILE", "/etc/secrets/cookies.txt")
+COOKIES_COPIA = "/tmp/cookies_youtube.txt"
+
+
+def ruta_cookies():
+    """Render guarda los 'Secret Files' como solo lectura; yt-dlp necesita poder escribir."""
+    try:
+        if os.path.exists(COOKIES_ORIGEN):
+            if not os.path.exists(COOKIES_COPIA):
+                shutil.copy(COOKIES_ORIGEN, COOKIES_COPIA)
+            return COOKIES_COPIA
+    except Exception as e:
+        print(f"[COOKIES] no se pudieron usar: {e}", flush=True)
+    return None
+
+
+# Formas de pedirle el video a YouTube: si una está bloqueada se prueba la siguiente.
+CLIENTES_YOUTUBE = [None, ["tv", "web_safari"], ["android_vr", "mweb"]]
+
 trabajos = {}
 trabajos_lock = threading.Lock()
 semaforo = threading.Semaphore(DESCARGAS_SIMULTANEAS)
@@ -115,7 +135,7 @@ def titulo_spotify(url):
         return None
 
 
-def opciones_ydl(formato, carpeta, cal_v, cal_a, hook, respaldo=False):
+def opciones_ydl(formato, carpeta, cal_v, cal_a, hook, respaldo=False, clientes=None):
     opts = {
         "noplaylist": True,
         "quiet": True,
@@ -131,6 +151,11 @@ def opciones_ydl(formato, carpeta, cal_v, cal_a, hook, respaldo=False):
         "http_headers": {"User-Agent": USER_AGENT},
         "match_filter": yt_dlp.utils.match_filter_func(f"!is_live & duration <=? {DURACION_MAXIMA_SEG}"),
     }
+    if clientes:
+        opts["extractor_args"] = {"youtube": {"player_client": clientes}}
+    cookies = ruta_cookies()
+    if cookies:
+        opts["cookiefile"] = cookies
     if formato == "mp4":
         alto = min(int(cal_v), CALIDAD_VIDEO_MAX_SERVIDOR) if cal_v != "MAX" else CALIDAD_VIDEO_MAX_SERVIDOR
         lim = f"[height<={alto}]"
@@ -154,8 +179,10 @@ def traducir_error(e):
     """Convierte los errores técnicos de yt-dlp en mensajes claros."""
     msg = str(e)
     m = msg.lower()
-    if "sign in to confirm" in m or "not a bot" in m:
-        return "YouTube bloqueó temporalmente al servidor (pide verificar que no es un bot). Prueba en unos minutos, con otra plataforma, o usa la app de PC."
+    if ("sign in to confirm" in m or "not a bot" in m or "player response" in m
+            or "po token" in m or "http error 403" in m):
+        return ("YouTube está bloqueando al servidor web en este momento. Prueba de nuevo en unos minutos, "
+                "usa otra plataforma (TikTok, SoundCloud, Instagram…) o la app de PC, que nunca se bloquea.")
     if "private video" in m or "video unavailable" in m or "is not available" in m:
         return "El video es privado, fue eliminado o no está disponible en la región del servidor."
     if "age" in m and ("restricted" in m or "confirm your age" in m or "inappropriate" in m):
@@ -215,9 +242,13 @@ def ejecutar_descarga(tid, url, formato, cal_v, cal_a):
             t["texto"] = "Analizando el enlace (puede tardar unos segundos)..."
             info = None
             ultimo_error = None
-            for respaldo in (False, True):
+            es_youtube = plataforma in ("YouTube", "Spotify")
+            intentos = ([(False, c) for c in CLIENTES_YOUTUBE] if es_youtube else [(False, None), (True, None)])
+            for numero, (respaldo, clientes) in enumerate(intentos, 1):
+                if numero > 1:
+                    t["texto"] = f"Probando otra forma de conexión ({numero}/{len(intentos)})..."
                 try:
-                    with yt_dlp.YoutubeDL(opciones_ydl(formato, carpeta, cal_v, cal_a, hook, respaldo)) as ydl:
+                    with yt_dlp.YoutubeDL(opciones_ydl(formato, carpeta, cal_v, cal_a, hook, respaldo, clientes)) as ydl:
                         inicio = time.time()
                         info = ydl.extract_info(objetivo, download=False)
                         if info and info.get("entries"):
@@ -239,9 +270,7 @@ def ejecutar_descarga(tid, url, formato, cal_v, cal_a):
                     raise
                 except Exception as e:
                     ultimo_error = e
-                    print(f"[ERROR {tid}] respaldo={respaldo} {objetivo}: {e}", flush=True)
-                    if "sign in to confirm" in str(e).lower() or "not a bot" in str(e).lower():
-                        break  # bloqueo de YouTube: reintentar no sirve
+                    print(f"[ERROR {tid}] intento={numero} clientes={clientes} {objetivo}: {e}", flush=True)
             archivo = buscar_archivo_final(carpeta, formato)
             if not archivo:
                 raise RuntimeError(traducir_error(ultimo_error or "La plataforma no permitió la descarga"))
