@@ -9,17 +9,20 @@
   <link rel="icon" href="img/logo.png">
   <style>
     :root {
-      --bg: #ffffff; --surface: #ffffff; --soft: #f4f5f8; --soft2: #eceef4;
-      --text: #111827; --muted: #6b7280;
-      --grad: linear-gradient(90deg, #6d7ff0 0%, #9b7be0 50%, #d0749f 100%);
-      --shadow: 0 4px 24px rgba(17, 24, 39, .07);
-      --shape: #f1f2f6;
+      --bg: #ffffff; --surface: #ffffff; --soft: #f3f7f4; --soft2: #e7f0ea;
+      --text: #0f1a14; --muted: #5f6b64;
+      --green: #16a34a;
+      --grad: linear-gradient(90deg, #15803d 0%, #16a34a 45%, #22c55e 100%);
+      --shadow: 0 4px 24px rgba(15, 26, 20, .07);
+      --shape: #eef5f0;
     }
     [data-theme="dark"] {
-      --bg: #0d0f14; --surface: #151821; --soft: #1c2030; --soft2: #242a3c;
-      --text: #f3f4f6; --muted: #9ca3af;
-      --shadow: 0 4px 24px rgba(0, 0, 0, .35);
-      --shape: #141722;
+      --bg: #0a0f0c; --surface: #111814; --soft: #17211b; --soft2: #1f2c24;
+      --text: #ecfdf3; --muted: #9db3a6;
+      --green: #22c55e;
+      --grad: linear-gradient(90deg, #16a34a 0%, #22c55e 55%, #4ade80 100%);
+      --shadow: 0 4px 24px rgba(0, 0, 0, .4);
+      --shape: #101813;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
@@ -34,7 +37,7 @@
     body::after { width: 0; height: 0; border-left: 300px solid var(--shape); border-top: 190px solid transparent; border-bottom: 190px solid transparent; right: -60px; top: 160px; opacity: .9; }
     button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; }
     button:disabled { opacity: .45; cursor: not-allowed; }
-    :focus-visible { outline: 2px solid #9b7be0; outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
     a { color: inherit; }
     .wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 18px; }
     .grad-text { background: var(--grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
@@ -65,8 +68,8 @@
     .main { display: flex; flex-direction: column; gap: 16px; }
     .url-row { display: flex; gap: 8px; }
     .url-box { flex: 1; display: flex; align-items: center; background: var(--soft); border-radius: 12px; min-width: 0; transition: background-color .15s, box-shadow .15s; }
-    .url-box:focus-within { background: var(--soft2); box-shadow: inset 0 0 0 2px rgba(155, 123, 224, .45); }
-    .url-box.error { box-shadow: inset 0 0 0 2px #d0749f; animation: shake .3s; }
+    .url-box:focus-within { background: var(--soft2); box-shadow: inset 0 0 0 2px rgba(34, 197, 94, .45); }
+    .url-box.error { box-shadow: inset 0 0 0 2px #ef4444; animation: shake .3s; }
     @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
     .url-input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 15px; padding: 14px; }
     .url-input::placeholder { color: var(--muted); }
@@ -93,7 +96,7 @@
     .quals[hidden] { display: none !important; }
     .qual { padding: 10px 14px; background: var(--soft); border-radius: 10px; font-size: 13px; font-weight: 700; color: var(--muted); }
     .qual:hover, .segment button:not(.active):hover { color: var(--text); }
-    .qual.active { background: var(--soft2); color: var(--text); box-shadow: inset 0 -3px 0 #9b7be0; }
+    .qual.active { background: var(--soft2); color: var(--text); box-shadow: inset 0 -3px 0 var(--green); }
 
     .btn-download { width: 100%; min-height: 58px; border-radius: 14px; background: var(--grad); color: #fff; font-size: 16.5px; font-weight: 800; letter-spacing: .2px; }
     .btn-download:active { transform: scale(.99); }
@@ -106,7 +109,7 @@
     .track { height: 7px; border-radius: 99px; background: var(--soft); overflow: hidden; }
     .fill { height: 100%; width: 0; background: var(--grad); transition: width .25s linear; }
     .extra { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
-    .error-box { border-radius: 12px; padding: 13px 15px; font-size: 13.5px; line-height: 1.5; background: color-mix(in srgb, #d0749f 13%, var(--surface)); }
+    .error-box { border-radius: 12px; padding: 13px 15px; font-size: 13.5px; line-height: 1.5; background: color-mix(in srgb, #ef4444 9%, var(--surface)); }
     .error-box[hidden] { display: none; }
     .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: sp .7s linear infinite; vertical-align: -2px; margin-right: 6px; }
     @keyframes sp { to { transform: rotate(360deg); } }
@@ -140,7 +143,7 @@
     .faq details { background: var(--soft); border-radius: 12px; }
     .faq summary { padding: 14px 15px; font-size: 14.5px; font-weight: 700; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 10px; }
     .faq summary::-webkit-details-marker { display: none; }
-    .faq summary::after { content: '+'; font-size: 18px; line-height: 1; color: #9b7be0; font-weight: 800; }
+    .faq summary::after { content: '+'; font-size: 18px; line-height: 1; color: var(--green); font-weight: 800; }
     .faq details[open] summary::after { content: '−'; }
     .faq .ans { padding: 0 15px 15px; font-size: 13.5px; color: var(--muted); line-height: 1.65; }
     .faq .ans ul, .faq .ans ol { padding-left: 18px; }
@@ -151,13 +154,27 @@
     .legal { margin-top: 14px; text-align: center; font-size: 12px; color: var(--muted); }
     footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 34px 16px calc(34px + env(safe-area-inset-bottom)); line-height: 1.7; }
 
+    /* ---------- APPS (Windows / Android) ---------- */
+    .apps-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--muted); }
+    .app-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--soft); border-radius: 10px; padding: 9px 14px; font-weight: 700; font-size: 13.5px; color: var(--text); text-decoration: none; }
+    .app-btn:hover { background: var(--soft2); }
+    .app-btn svg { width: 17px; height: 17px; fill: var(--green); flex-shrink: 0; }
+    .notice-list { display: flex; flex-direction: column; gap: 8px; }
+    .notice-opt { display: flex; align-items: center; gap: 12px; background: var(--soft); border-radius: 12px; padding: 12px 14px; text-decoration: none; color: var(--text); }
+    .notice-opt:hover { background: var(--soft2); }
+    .notice-opt svg { width: 26px; height: 26px; fill: var(--green); flex-shrink: 0; }
+    .notice-opt b { display: block; font-size: 14.5px; }
+    .notice-opt small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+    .notice-opt.recommended { box-shadow: inset 0 0 0 2px var(--green); }
+    .notice-foot { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
     /* ---------- AVISOS / VENTANA ---------- */
     .toasts { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom)); width: min(92vw, 420px); display: flex; flex-direction: column; gap: 8px; z-index: 100; pointer-events: none; }
     .toast { background: #111827; color: #fff; padding: 12px 15px; border-radius: 12px; font-size: 13.5px; line-height: 1.45; animation: tin .2s ease; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
     .toast.out { animation: tout .2s ease forwards; }
     @keyframes tin { from { opacity: 0; transform: translateY(8px); } }
     @keyframes tout { to { opacity: 0; transform: translateY(8px); } }
-    .modal-back { position: fixed; inset: 0; background: rgba(17,24,39,.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200; }
+    .modal-back { position: fixed; inset: 0; background: rgba(10,15,12,.5); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200; }
     .modal-back.open { display: flex; }
     .modal { background: var(--surface); border-radius: 18px; width: min(460px, 100%); padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow); }
     .modal h3 { font-size: 18px; font-weight: 800; }
@@ -259,6 +276,12 @@
         <div class="extra" id="extraText"></div>
       </div>
       <div class="error-box" id="errorBox" role="alert" hidden></div>
+
+      <div class="apps-row">
+        <span>¿Prefieres una app?</span>
+        <a class="app-btn" href="https://github.com/mija450/DescargaFacil/releases/latest/download/descargafacil.exe" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>Windows</a>
+        <a class="app-btn" href="https://github.com/JunkFood02/Seal/releases/latest" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 9.5 19.4 6.4a.5.5 0 0 0-.9-.5l-1.8 3.2A10.9 10.9 0 0 0 12 8.1c-1.7 0-3.3.4-4.7 1L5.5 5.9a.5.5 0 0 0-.9.5l1.8 3.1C3.6 11 1.8 13.8 1.5 17h21c-.3-3.2-2.1-6-4.9-7.5zM7 14.3a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm10 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>Android</a>
+      </div>
     </section>
 
     <section class="card section" id="historial" aria-label="Tus descargas">
@@ -302,6 +325,14 @@
           <div class="ans">Videos de hasta 30 minutos, video hasta 1080p y 15 descargas por hora. La app para Windows no tiene límites.</div>
         </details>
         <details>
+          <summary>App para Android</summary>
+          <div class="ans"><ol>
+            <li>Toca <strong>Android</strong> (debajo del botón Descargar) y baja el archivo <code>.apk</code> más reciente de <strong>Seal</strong>.</li>
+            <li>Ábrelo y permite <em>“Instalar apps de fuentes desconocidas”</em> si el teléfono lo pide.</li>
+            <li>En YouTube toca <em>Compartir → Seal</em>, elige audio o video y listo.</li>
+          </ol>Seal es gratuita y de código abierto, desarrollada por terceros. En iPhone no se pueden instalar este tipo de apps.</div>
+        </details>
+        <details>
           <summary>App para Windows (opcional)</summary>
           <div class="ans"><ol>
             <li>Descárgala abajo y ábrela (es portátil, no se instala).</li>
@@ -324,12 +355,22 @@
 
   <div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
-      <h3 id="modalTitle">El servidor no respondió</h3>
+      <h3 id="modalTitle">Descarga no disponible desde el navegador</h3>
       <p id="modalIntro">—</p>
+      <div class="notice-list">
+        <a class="notice-opt" id="optWindows" href="https://github.com/mija450/DescargaFacil/releases/latest/download/descargafacil.exe" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>
+          <span><b>Versión para PC (Windows)</b><small>DescargaFácil para Windows. Gratis, portátil y sin límites. Ábrela y esta página la usará automáticamente.</small></span>
+        </a>
+        <a class="notice-opt" id="optAndroid" href="https://github.com/JunkFood02/Seal/releases/latest" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 9.5 19.4 6.4a.5.5 0 0 0-.9-.5l-1.8 3.2A10.9 10.9 0 0 0 12 8.1c-1.7 0-3.3.4-4.7 1L5.5 5.9a.5.5 0 0 0-.9.5l1.8 3.1C3.6 11 1.8 13.8 1.5 17h21c-.3-3.2-2.1-6-4.9-7.5zM7 14.3a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm10 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>
+          <span><b>Versión para Android</b><small>Te recomendamos Seal: app gratuita y de código abierto que usa el mismo motor (yt-dlp). Descarga el archivo .apk de la versión más reciente.</small></span>
+        </a>
+      </div>
+      <p class="notice-foot" id="noticeFoot">Seal es una aplicación de terceros, no desarrollada por DescargaFácil. En iPhone no es posible instalar este tipo de apps; usa una PC.</p>
       <div class="modal-actions">
-        <a id="modalExe" href="https://github.com/mija450/DescargaFacil/releases/latest/download/descargafacil.exe" rel="noopener">Descargar app para Windows</a>
         <button id="modalRetry">Reintentar</button>
-        <button id="modalClose">Cerrar</button>
+        <button id="modalClose">Entendido</button>
       </div>
     </div>
   </div>
@@ -576,8 +617,10 @@
         else await cloudDownload(qual);
       } catch (e) {
         showProgress(0);
-        if (e.server || e.status === 429 || e.status === 400) { setStatus('No se pudo descargar', ''); showError(e.message); }
-        else { setStatus(local ? 'Se perdió la conexión con la app' : 'El servidor no responde', ''); openModal(); }
+        if (e.status === 429 || e.status === 400) { setStatus('No se pudo descargar', ''); showError(e.message); }
+        else if (e.server && local) { setStatus('No se pudo descargar', ''); showError(e.message); }
+        else if (e.server) { setStatus('Descarga no disponible desde el navegador', ''); showError(e.message); openModal('blocked'); }
+        else { setStatus(local ? 'Se perdió la conexión con la app' : 'El servidor no responde', ''); openModal('offline'); }
       } finally {
         downloading = false;
         ['btnDownload', 'btnDetect', 'btnPaste'].forEach(id => $(id).disabled = false);
@@ -585,11 +628,22 @@
     }
     $('btnDownload').addEventListener('click', startDownload);
 
-    function openModal() {
-      $('modalIntro').textContent = isMobile()
-        ? 'El servidor no respondió. Puede estar encendiéndose o con mucho uso. Espera un momento y vuelve a intentarlo.'
-        : 'El servidor no respondió. Vuelve a intentarlo en un momento, o usa la app para Windows: más rápida y sin límites.';
-      $('modalExe').hidden = isMobile();
+    const isAndroid = () => /Android/i.test(navigator.userAgent);
+    const isIOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    function openModal(kind) {
+      $('modalTitle').textContent = kind === 'blocked'
+        ? 'Descarga no disponible desde el navegador'
+        : 'El servidor no está disponible';
+      $('modalIntro').textContent = kind === 'blocked'
+        ? 'Lamentamos el inconveniente. En este momento YouTube no permite que nuestro servidor web realice esta descarga. Para descargar sin restricciones, te recomendamos utilizar una aplicación para tu dispositivo:'
+        : 'Nuestro servidor no respondió. Puede estar iniciándose o con mucho uso; inténtalo nuevamente en unos instantes. También puedes usar la versión para tu dispositivo:';
+      const list = document.querySelector('.notice-list');
+      $('optWindows').classList.toggle('recommended', !isMobile());
+      $('optAndroid').classList.toggle('recommended', isAndroid());
+      if (isAndroid()) list.prepend($('optAndroid')); else list.prepend($('optWindows'));
+      $('noticeFoot').textContent = isIOS()
+        ? 'En iPhone no es posible instalar este tipo de aplicaciones. Te recomendamos realizar la descarga desde una PC.'
+        : 'Seal es una aplicación de terceros, no desarrollada por DescargaFácil.';
       $('modalBack').classList.add('open');
     }
     const closeModal = () => $('modalBack').classList.remove('open');
