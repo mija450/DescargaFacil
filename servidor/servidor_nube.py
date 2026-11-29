@@ -72,6 +72,21 @@ def ruta_cookies():
 # Formas de pedirle el video a YouTube: si una está bloqueada se prueba la siguiente.
 CLIENTES_YOUTUBE = [None, ["tv", "web_safari"], ["android_vr", "mweb"]]
 
+class LoggerRender:
+    """Muestra en los Logs de Render los avisos de yt-dlp (sirven para diagnosticar)."""
+    def debug(self, msg):
+        pass
+
+    def info(self, msg):
+        pass
+
+    def warning(self, msg):
+        print(f"[AVISO yt-dlp] {msg}", flush=True)
+
+    def error(self, msg):
+        print(f"[ERROR yt-dlp] {msg}", flush=True)
+
+
 trabajos = {}
 trabajos_lock = threading.Lock()
 semaforo = threading.Semaphore(DESCARGAS_SIMULTANEAS)
@@ -139,7 +154,11 @@ def opciones_ydl(formato, carpeta, cal_v, cal_a, hook, respaldo=False, clientes=
     opts = {
         "noplaylist": True,
         "quiet": True,
-        "no_warnings": True,
+        "no_warnings": False,
+        "logger": LoggerRender(),
+        # YouTube exige resolver un desafío con JavaScript: se usa Deno (instalado en el Dockerfile)
+        "js_runtimes": {"deno": {}},
+        "remote_components": {"ejs:github"},
         "outtmpl": os.path.join(carpeta, "%(title).80s.%(ext)s"),
         "windowsfilenames": True,
         "restrictfilenames": False,
@@ -183,7 +202,10 @@ def traducir_error(e):
             or "po token" in m or "http error 403" in m):
         return ("YouTube está bloqueando al servidor web en este momento. Prueba de nuevo en unos minutos, "
                 "usa otra plataforma (TikTok, SoundCloud, Instagram…) o la app de PC, que nunca se bloquea.")
-    if "private video" in m or "video unavailable" in m or "is not available" in m:
+    if "requested format is not available" in m or "only images are available" in m:
+        return ("YouTube no entregó el audio/video al servidor (protección anti-descargas). "
+                "Intenta de nuevo en unos minutos o usa la app de PC, que siempre funciona.")
+    if "private video" in m or "video unavailable" in m or "has been removed" in m:
         return "El video es privado, fue eliminado o no está disponible en la región del servidor."
     if "age" in m and ("restricted" in m or "confirm your age" in m or "inappropriate" in m):
         return "El video tiene restricción de edad y no se puede descargar sin iniciar sesión."
@@ -422,6 +444,12 @@ def main():
     servidor = ThreadingHTTPServer(("0.0.0.0", PUERTO), Manejador)
     servidor.daemon_threads = True
     print(f"DescargaFácil Nube escuchando en el puerto {PUERTO}", flush=True)
+    try:
+        version = yt_dlp.version.__version__
+    except Exception:
+        version = "?"
+    print(f"[INICIO] yt-dlp {version} | deno: {shutil.which('deno') or 'NO ENCONTRADO'} | "
+          f"ffmpeg: {shutil.which('ffmpeg') or 'NO ENCONTRADO'} | cookies: {'sí' if ruta_cookies() else 'no'}", flush=True)
     servidor.serve_forever()
 
 
