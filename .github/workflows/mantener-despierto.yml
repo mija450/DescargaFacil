@@ -1,0 +1,13 @@
+name: Mantener servidor despierto
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Despertar DescargaFácil Nube
+        run: curl -fsS --max-time 100 https://descargafacil-nube.onrender.com/ping || true
