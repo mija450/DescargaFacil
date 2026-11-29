@@ -8,7 +8,7 @@ COPY --from=denoland/deno:bin /deno /usr/local/bin/deno
 
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --no-cache-dir -U -r requirements.txt
+RUN pip install --no-cache-dir -U --pre -r requirements.txt
 
 COPY servidor_nube.py .
 
