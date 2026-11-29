@@ -123,8 +123,9 @@ def opciones_ydl(formato, carpeta, cal_v, cal_a, hook, respaldo=False):
         "outtmpl": os.path.join(carpeta, "%(title).80s.%(ext)s"),
         "windowsfilenames": True,
         "restrictfilenames": False,
-        "retries": 5,
-        "fragment_retries": 5,
+        "retries": 2,
+        "fragment_retries": 3,
+        "socket_timeout": 20,
         "max_filesize": TAMANO_MAXIMO_BYTES,
         "progress_hooks": [hook],
         "http_headers": {"User-Agent": USER_AGENT},
@@ -147,6 +148,27 @@ def opciones_ydl(formato, carpeta, cal_v, cal_a, hook, respaldo=False):
             "preferredquality": cal_a,
         }]
     return opts
+
+
+def traducir_error(e):
+    """Convierte los errores técnicos de yt-dlp en mensajes claros."""
+    msg = str(e)
+    m = msg.lower()
+    if "sign in to confirm" in m or "not a bot" in m:
+        return "YouTube bloqueó temporalmente al servidor (pide verificar que no es un bot). Prueba en unos minutos, con otra plataforma, o usa la app de PC."
+    if "private video" in m or "video unavailable" in m or "is not available" in m:
+        return "El video es privado, fue eliminado o no está disponible en la región del servidor."
+    if "age" in m and ("restricted" in m or "confirm your age" in m or "inappropriate" in m):
+        return "El video tiene restricción de edad y no se puede descargar sin iniciar sesión."
+    if "429" in m or "too many requests" in m:
+        return "La plataforma está limitando al servidor por exceso de descargas. Intenta más tarde."
+    if "live" in m and "event" in m:
+        return "Es una transmisión en vivo: espera a que termine para descargarla."
+    if "file is larger than max-filesize" in m or "max_filesize" in m:
+        return "El archivo es demasiado grande para el servidor gratis. Prueba MP3 o una calidad menor."
+    if "unsupported url" in m:
+        return "Ese enlace no es compatible."
+    return "No se pudo descargar: " + msg.replace("ERROR: ", "")[:160]
 
 
 def buscar_archivo_final(carpeta, formato):
@@ -189,26 +211,40 @@ def ejecutar_descarga(tid, url, formato, cal_v, cal_a):
             elif plataforma == "SoundCloud" and formato == "mp4":
                 formato = "mp3"  # SoundCloud solo tiene audio
 
+            # Se extrae la información UNA sola vez (en el servidor gratis es lo más lento)
+            t["texto"] = "Analizando el enlace (puede tardar unos segundos)..."
             info = None
             ultimo_error = None
             for respaldo in (False, True):
                 try:
                     with yt_dlp.YoutubeDL(opciones_ydl(formato, carpeta, cal_v, cal_a, hook, respaldo)) as ydl:
-                        info = ydl.extract_info(objetivo, download=True)
+                        inicio = time.time()
+                        info = ydl.extract_info(objetivo, download=False)
                         if info and info.get("entries"):
                             info = info["entries"][0]
+                        print(f"[INFO {tid}] analizado en {time.time() - inicio:.1f}s: {info.get('title')!r}", flush=True)
+                        duracion = info.get("duration") or 0
+                        if info.get("is_live"):
+                            raise RuntimeError("Es una transmisión en vivo: espera a que termine para descargarla.")
+                        if duracion > DURACION_MAXIMA_SEG:
+                            raise RuntimeError(
+                                f"El video dura {int(duracion // 60)} min y en la versión web el máximo es "
+                                f"{DURACION_MAXIMA_SEG // 60} min. Para videos largos usa la app de PC (sin límite).")
+                        t["titulo"] = info.get("title") or ""
+                        t["texto"] = "Descargando en el servidor..."
+                        ydl.process_ie_result(info, download=True)
                     if buscar_archivo_final(carpeta, formato):
                         break
+                except RuntimeError:
+                    raise
                 except Exception as e:
                     ultimo_error = e
+                    print(f"[ERROR {tid}] respaldo={respaldo} {objetivo}: {e}", flush=True)
+                    if "sign in to confirm" in str(e).lower() or "not a bot" in str(e).lower():
+                        break  # bloqueo de YouTube: reintentar no sirve
             archivo = buscar_archivo_final(carpeta, formato)
             if not archivo:
-                msg = str(ultimo_error or "La plataforma no permitió la descarga")
-                if "Sign in to confirm" in msg or "bot" in msg.lower():
-                    msg = "YouTube bloqueó temporalmente al servidor. Intenta más tarde o usa la app de PC."
-                elif "duration" in msg.lower() or "does not pass filter" in msg:
-                    msg = f"El video es demasiado largo (máximo {DURACION_MAXIMA_SEG // 60} minutos)."
-                raise RuntimeError(msg)
+                raise RuntimeError(traducir_error(ultimo_error or "La plataforma no permitió la descarga"))
 
             ext = os.path.splitext(archivo)[1].lstrip(".") or formato
             titulo = (info or {}).get("title") or os.path.splitext(os.path.basename(archivo))[0]
@@ -218,6 +254,7 @@ def ejecutar_descarga(tid, url, formato, cal_v, cal_a):
                 "tamano": os.path.getsize(archivo), "formato": ext.upper(),
             })
         except Exception as e:
+            print(f"[FALLO {tid}] {url} -> {e}", flush=True)
             t.update({"estado": "error", "texto": "Error en la descarga", "error": str(e)[:300]})
             shutil.rmtree(carpeta, ignore_errors=True)
 
